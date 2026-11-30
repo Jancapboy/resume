@@ -1401,8 +1401,8 @@
     }
   ],
   "contact": {
-    "api": "https://resume-site-3240dhrv.edgeone.cool/api/contact?eo_token=4b028bc7ae382bd255bd4b4f355d9949&eo_time=1796039271",
-    "mirrorUrl": "https://resume-site-3240dhrv.edgeone.cool?eo_token=4b028bc7ae382bd255bd4b4f355d9949&eo_time=1796039271",
+    "api": "https://resume-site-3240dhrv.edgeone.cool/api/contact?eo_token=8c7fb9587564bf99777a51b682db3860&eo_time=1796046750",
+    "mirrorUrl": "https://resume-site-3240dhrv.edgeone.cool?eo_token=8c7fb9587564bf99777a51b682db3860&eo_time=1796046750",
     "email": "1069007377@qq.com",
     "note": "api 指向 EdgeOne Pages 的 Edge Function（密钥在服务端环境变量，不落前端）；eo_token 由定时任务自动刷新"
   },
