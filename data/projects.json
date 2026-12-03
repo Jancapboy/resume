@@ -3,7 +3,7 @@
     "name": "全栈工程师",
     "title": "高级后端开发 / 数据库 & 自动化专家",
     "location": "中国",
-    "summary": "多年全栈开发经验，深耕数据库高可用架构、数据自动化抓取、AI 应用开发及企业级运维。2026 年主攻 AI 视频与 AI 漫剧全流程生成、LangGraph 多智能体工作流，并以 Vibe Coding 方式主导从需求到上线的完整交付闭环。擅长 MySQL 集群、OceanBase、Python 爬虫、企业微信集成及 AI 视频 / 3D 内容生成。近期主攻 EdgeOne 边缘函数与 Serverless 表单网关、GitHub Pages + EdgeOne 双通道全球交付与访问令牌自动化，以及移动端自适应与离线兜底渲染工程。近期主攻约束求解与多端协同工程（CP-SAT 联合排程、CRDT 冲突分层、事件溯源运行时）、可复现的回合制战棋 Web 应用（React 18 + 种子化 PRNG + 30 项引擎自测），以及基于全球探针的站点可达性实测与网络延迟基线体系。近期主攻前端设计与性能工程（原生 WebGL2 手写液态玻璃折射层、GSAP 四件套动效编排、真实数据驱动的终端档案与 GitHub 仪表盘）、移动端首屏加载性能与滚动可见性根因修复（load 事件 21483ms → 828ms、IntersectionObserver 阈值语义纠偏），以及基于 RunningHub 云端应用编排的 AI 素材流水线与琉璃玻璃拟态设计系统。近期主攻工业机器人软件层工程（纯 Python 内核与 ROS2 解耦、契约层锁定类型语义、Protocol 抽象统一真机与仿真、调度内核与数字孪生面板闭环），以 49 项单元测试与 11/11 端到端取放的成功率作为交付验收口径。近期在物料防错与三维管线方向继续推进：把货架格口的位置、物料与时效编码进单条二维码标签，读码失败或三者任一不符即拒绝生成抓取计划（新增 16 个测试，单元测试总数 49 → 65 全绿）；并以 Go 自研门禁编排运行时（四态决策 PASS / BLOCK / CHALLENGE / ROUTE、三介入位置、审计哈希链、95 项测试）与 STL→three.js 几何压缩管线（397.7 万面压至 71.5 万面、189.6MB → 16.6MB）拓展工程纵深。近期把 Meridian 排程从「打开页面算一次」升级为服务端自动重排闭环（状态变更 → OpLog → CP-SAT 重算 → 写回广播 → 各端甘特图实时刷新），并以固定区间约束表达「已完成任务仍占资源」这类语义（18 任务 / 5 资源实测三阶段全 OPTIMAL，makespan=56，公网 HTTPS 实测 200）。同期完成个人微信群聊接入通道的源码级选型与实测：用自写脚本拉取插件源码逐项比对群聊能力，实测个人微信插件 v2.4.10 的 groupPolicy 默认 disabled 且会话写死 direct、企业微信插件 v2026.10.30 则为 open 且 chatId 命中 169 次，最终确立「LightAgent 承接微信群入口 + OpenClaw 承接执行」的分工架构，并把免费 puppet 的封号风险与专用小号 / 白名单群等对策一并写入方案。最新把工业仿真做到像素级物理可信：以 Three.js 0.170 单文件复现航母总装 14 件分段从定置堆场到高空过跨、激光对中的六阶段全自动物流链，并用 Edge CDP 无头探针跑通 11 项量化验收。同期把 AI 调度中枢做成可运行看板（派单队列 / AGV 与机器人调度 / 出库进度），实现舰岛对中 8.6mm 超差自动冻结、3 点液压微调后 2.1mm 闭环复测与 NCR 自愈；Demo 已本地化 three.js 依赖，可在简历站直接交互演示。最新把静态站交付保障延伸到令牌一致性治理：实测定位内联兜底块令牌散落成三个失效值、逆向出 EdgeOne 的 token 预热→HttpOnly cookie 鉴权链与「注入必须排在部署之后」的时序陷阱，补齐注入+自检+断言闭环并新增 10 处令牌来源比对工具，同源与跨源真实表单提交实测 200。最新把交付面从「浏览器里的静态站」推向两端：一是独立出 Attention（鲸迹）AI 陪伴 App——Android 自研原生壳承担网络桥、加密存储与挂件，内核是零第三方依赖的 ES Module + IndexedDB Web 应用，并配一套自建安全红队工具链（36 条 XSS payload 在真 Blink 下 0 执行，同时实测挖出 debuggable 包与 WebView 远程调试可读出明文 API Key 的高危面）；二是把 Dify 1.19 私有化跑进本机与服务器，agent 集群从一堆单节点 chatflow 重构为单应用多节点并行扇出（4 个 LLM 节点各带独立 model 与专属判据），审计集群以 A1~A4 四域 16 条判据守门，实测 E1 一次审出 16/16 判据、2 条 FAIL、31s、21971 tokens，任务随即判 blocked；三是把「写得好」这种没法验收的要求拆成 34 条声明式闸门（G0–G22），四档体裁只改阈值不改判据，21 条 pytest 全部配反例，让小说质量第一次变成能跑测试、能回归的工程问题。近期把实验方法本身做成可证伪的工程：SpiralWorld 承认螺旋轨迹的相对运动与三维嵌入在谐波基下运动学简并、拟合再准也分不开，改用「换参考系后复杂度是否塌缩」这一判决性干预做特征，留出集准确率从随机基线 0.333 提到 0.458，跨域迁移给出负面结果（L4 不成立）也照实写进报告；实验完整性审计 10 项全过，并修掉「自检闸门从未真正测过区分度、把准确率虚假算成 1.000」这类自评指标不可信 bug。同期把 AI 漫剧生产搬到云端工作台：100 集剧本与 2405 段全部就位、EP01 出片 189.2 秒，并把「打开就卡白」的根因从 33.8 MB 项目 JSON 挖到 applyParameterInheritance(2132 段) 每次 1.7~1.9 秒的同步阻塞，修法是轻量列表接口 + 按 (mtime,size) 缓存 + content-visibility 分批渲染。另一头按任务书 v1.2 交付了 3D 校园恋爱互动叙事 Web 游戏：231 节点 YAML 剧本、49 个选择点、7 个场景真实几何、22 项真浏览器点击验收全绿，并把 231 段视频压到只需 23 段循环片。近期把「运维巡检」做成了能直接挂进 CI 的命令行工具 opsctl：指标全部当场真采集不用假数据，退出码按 0=PASS / 1=WARN / 2=FAIL / 3=ERROR 四档语义输出，四个分支逐个实跑复现；Windows 上 os.loadavg() 恒为 0 这类平台差异是实测出来后才换的采集路径。另一头做了一款摄像头视觉控制的终端 Roguelike glyphquest，难点不在游戏本身，而在让游戏内核对「输入从哪来」完全无感知 —— core/ 层零 import 任何 io/ 的东西，键盘、摄像头、录像回放、脚本注入都只是同一种 InputSource 实现；视野算法三次选型才收敛（递归阴影投射与对称置换法先后失败，最终射线投射 + 肩部遮挡一次通过），手势分类也靠「食指伸展度」才把握拳与捏合分开。",
+    "summary": "多年全栈开发经验，深耕数据库高可用架构、数据自动化抓取、AI 应用开发及企业级运维。2026 年主攻 AI 视频与 AI 漫剧全流程生成、LangGraph 多智能体工作流，并以 Vibe Coding 方式主导从需求到上线的完整交付闭环。擅长 MySQL 集群、OceanBase、Python 爬虫、企业微信集成及 AI 视频 / 3D 内容生成。近期主攻 EdgeOne 边缘函数与 Serverless 表单网关、GitHub Pages + EdgeOne 双通道全球交付与访问令牌自动化，以及移动端自适应与离线兜底渲染工程。近期主攻约束求解与多端协同工程（CP-SAT 联合排程、CRDT 冲突分层、事件溯源运行时）、可复现的回合制战棋 Web 应用（React 18 + 种子化 PRNG + 30 项引擎自测），以及基于全球探针的站点可达性实测与网络延迟基线体系。近期主攻前端设计与性能工程（原生 WebGL2 手写液态玻璃折射层、GSAP 四件套动效编排、真实数据驱动的终端档案与 GitHub 仪表盘）、移动端首屏加载性能与滚动可见性根因修复（load 事件 21483ms → 828ms、IntersectionObserver 阈值语义纠偏），以及基于 RunningHub 云端应用编排的 AI 素材流水线与琉璃玻璃拟态设计系统。近期主攻工业机器人软件层工程（纯 Python 内核与 ROS2 解耦、契约层锁定类型语义、Protocol 抽象统一真机与仿真、调度内核与数字孪生面板闭环），以 49 项单元测试与 11/11 端到端取放的成功率作为交付验收口径。近期在物料防错与三维管线方向继续推进：把货架格口的位置、物料与时效编码进单条二维码标签，读码失败或三者任一不符即拒绝生成抓取计划（新增 16 个测试，单元测试总数 49 → 65 全绿）；并以 Go 自研门禁编排运行时（四态决策 PASS / BLOCK / CHALLENGE / ROUTE、三介入位置、审计哈希链、95 项测试）与 STL→three.js 几何压缩管线（397.7 万面压至 71.5 万面、189.6MB → 16.6MB）拓展工程纵深。近期把 Meridian 排程从「打开页面算一次」升级为服务端自动重排闭环（状态变更 → OpLog → CP-SAT 重算 → 写回广播 → 各端甘特图实时刷新），并以固定区间约束表达「已完成任务仍占资源」这类语义（18 任务 / 5 资源实测三阶段全 OPTIMAL，makespan=56，公网 HTTPS 实测 200）。同期完成个人微信群聊接入通道的源码级选型与实测：用自写脚本拉取插件源码逐项比对群聊能力，实测个人微信插件 v2.4.10 的 groupPolicy 默认 disabled 且会话写死 direct、企业微信插件 v2026.10.30 则为 open 且 chatId 命中 169 次，最终确立「LightAgent 承接微信群入口 + OpenClaw 承接执行」的分工架构，并把免费 puppet 的封号风险与专用小号 / 白名单群等对策一并写入方案。最新把工业仿真做到像素级物理可信：以 Three.js 0.170 单文件复现航母总装 14 件分段从定置堆场到高空过跨、激光对中的六阶段全自动物流链，并用 Edge CDP 无头探针跑通 11 项量化验收。同期把 AI 调度中枢做成可运行看板（派单队列 / AGV 与机器人调度 / 出库进度），实现舰岛对中 8.6mm 超差自动冻结、3 点液压微调后 2.1mm 闭环复测与 NCR 自愈；Demo 已本地化 three.js 依赖，可在简历站直接交互演示。最新把静态站交付保障延伸到令牌一致性治理：实测定位内联兜底块令牌散落成三个失效值、逆向出 EdgeOne 的 token 预热→HttpOnly cookie 鉴权链与「注入必须排在部署之后」的时序陷阱，补齐注入+自检+断言闭环并新增 10 处令牌来源比对工具，同源与跨源真实表单提交实测 200。最新把交付面从「浏览器里的静态站」推向两端：一是独立出 Attention（鲸迹）AI 陪伴 App——Android 自研原生壳承担网络桥、加密存储与挂件，内核是零第三方依赖的 ES Module + IndexedDB Web 应用，并配一套自建安全红队工具链（36 条 XSS payload 在真 Blink 下 0 执行，同时实测挖出 debuggable 包与 WebView 远程调试可读出明文 API Key 的高危面）；二是把 Dify 1.19 私有化跑进本机与服务器，agent 集群从一堆单节点 chatflow 重构为单应用多节点并行扇出（4 个 LLM 节点各带独立 model 与专属判据），审计集群以 A1~A4 四域 16 条判据守门，实测 E1 一次审出 16/16 判据、2 条 FAIL、31s、21971 tokens，任务随即判 blocked；三是把「写得好」这种没法验收的要求拆成 34 条声明式闸门（G0–G22），四档体裁只改阈值不改判据，21 条 pytest 全部配反例，让小说质量第一次变成能跑测试、能回归的工程问题。近期把实验方法本身做成可证伪的工程：SpiralWorld 承认螺旋轨迹的相对运动与三维嵌入在谐波基下运动学简并、拟合再准也分不开，改用「换参考系后复杂度是否塌缩」这一判决性干预做特征，留出集准确率从随机基线 0.333 提到 0.458，跨域迁移给出负面结果（L4 不成立）也照实写进报告；实验完整性审计 10 项全过，并修掉「自检闸门从未真正测过区分度、把准确率虚假算成 1.000」这类自评指标不可信 bug。同期把 AI 漫剧生产搬到云端工作台：100 集剧本与 2405 段全部就位、EP01 出片 189.2 秒，并把「打开就卡白」的根因从 33.8 MB 项目 JSON 挖到 applyParameterInheritance(2132 段) 每次 1.7~1.9 秒的同步阻塞，修法是轻量列表接口 + 按 (mtime,size) 缓存 + content-visibility 分批渲染。另一头按任务书 v1.2 交付了 3D 校园恋爱互动叙事 Web 游戏：231 节点 YAML 剧本、49 个选择点、7 个场景真实几何、22 项真浏览器点击验收全绿，并把 231 段视频压到只需 23 段循环片。近期把「运维巡检」做成了能直接挂进 CI 的命令行工具 opsctl：指标全部当场真采集不用假数据，退出码按 0=PASS / 1=WARN / 2=FAIL / 3=ERROR 四档语义输出，四个分支逐个实跑复现；Windows 上 os.loadavg() 恒为 0 这类平台差异是实测出来后才换的采集路径。另一头做了一款摄像头视觉控制的终端 Roguelike glyphquest，难点不在游戏本身，而在让游戏内核对「输入从哪来」完全无感知 —— core/ 层零 import 任何 io/ 的东西，键盘、摄像头、录像回放、脚本注入都只是同一种 InputSource 实现；视野算法三次选型才收敛（递归阴影投射与对称置换法先后失败，最终射线投射 + 肩部遮挡一次通过），手势分类也靠「食指伸展度」才把握拳与捏合分开。 近期主攻 Agent 编排台账与声明式渲染闸门（计划与证据落 SQLite、契约冻结、闸门判红自动重试）、云 GPU 算力调度 CLI（自助抢卡、预算闸门与台账对账），以及多屏实时同步与门店档案型业务系统交付。",
     "skills": [
       {
         "name": "MySQL MGR",
@@ -368,7 +368,18 @@
       {
         "name": "JSON Lines 进程协议",
         "category": "开发"
-      }
+      },
+      {"name": "Agent 编排台账", "category": "AI Agent"},
+      {"name": "架构快照回滚", "category": "开发"},
+      {"name": "可计算质量判据", "category": "开发"},
+      {"name": "契约冻结机制", "category": "开发"},
+      {"name": "云 GPU 调度 CLI", "category": "运维"},
+      {"name": "抢卡与预算闸门", "category": "运维"},
+      {"name": "算力台账对账", "category": "运维"},
+      {"name": "Socket.IO 多屏同步", "category": "开发"},
+      {"name": "门店配置档案", "category": "全栈开发"},
+      {"name": "零依赖 Node 服务", "category": "开发"}
+
     ]
   },
   "projects": [
@@ -1319,7 +1330,8 @@
       ],
       "screenshot": "",
       "link": "",
-      "status": "ongoing"
+      "status": "ongoing",
+      "statusNote": "影核工作台持续演进中（云端生产链已就位，当前聚焦生产效率与交付一致性）"
     },
     {
       "id": "proj-038",
@@ -1394,6 +1406,86 @@
         "JSON Lines 视觉协议",
         "mulberry32 确定性 RNG",
         "Node 内置 test runner"
+      ],
+      "screenshot": "",
+      "link": "",
+      "status": "shipped"
+    },
+    {
+      "id": "proj-041",
+      "title": "orch 可视化编排台与声明式渲染引擎（闸门过审才允许出片）",
+      "category": "AI Agent / 编排工程",
+      "public": true,
+      "description": "一个把「计划落台账、证据才能结项」做成硬约束的 Agent 编排台：计划与证据全部落 SQLite 外部状态，用契约冻结渲染参数，用可计算闸门判定成片是否达标，未过闸自动重试而不是靠人眼审片。",
+      "highlights": [
+        "工程规模实测：仓库 72 次提交、72 个 arch-* 架构快照标签，源码 243 个文件共 89534 行（src / renderers / packs / tools / tests 五类），12 个渲染器目录（calc2d / func2d / phys2d / arch2d / arch3d / teaching / taylor2d / worldmodel / scene3d / geom2d / chart2d / scene2d），运行时依赖为 0 —— Node 24 直接类型剥离执行 .ts，禁 enum/namespace/参数属性",
+        "闸门是可计算的判据而不是提示词里的要求：打包器 packs.ts 内置 duration>=1.5 / frames>=30 / bytes>=20000 三条硬门禁，渲染侧另有 label_overlap<=0.05（标签重叠率）/ label_out<=0（越界标签数）/ curve>=3 / axis_x>=1 / axis_y>=1 / elements>=3 / notes>=1 等可计算指标；未过闸自动重试最多 6 轮，过闸后引擎自动冻结契约，未满足的段落不允许凑进成片",
+        "成片实测可复核：ffprobe 读 docs/video/ 定积分成片为 1280×720 / 30fps / 2980 帧 / h264 + AAC 双流 / 时长 99.33 秒 / 2.15 MB，同目录另有 85 秒与 90 秒 20 段两个版本并存可横向比对；产出走的是「闸门判红 → 重试 → 冻结契约 → 再渲染」的闭环，而非一次性抽卡",
+        "架构快照可回滚而不是靠记忆：tools/arch.mjs 提供 snap / list / rollback 三条命令，每次提交自动打 arch-<时间戳> 标签，rollback 只回滚 src/ 而不动 packs/renderers 这类生产者产物 —— 避免「回滚把渲染器一起退回旧版」",
+        "并发与成本是显式约束：渲染预算由独立模块控制，越界写入直接被 assert 拒绝（有专门越界断言用例）；图编排模型里 acceptance 字段写成 \"frames>=30|duration>=1.5\" 这样的可计算表达式，节点展开深度默认从 32 提到 48 以容纳「三任务链 + 规格与闸门展开后需要 39 层」的真实规模",
+        "踩坑写进提交信息而不是靠人记：修复过 TDZ（展开块在初始化前引用 runBudget）、展开失败时降级为未展开图而非整跑失败、修复提示词在上游判红时要携带真实上游标题与数字（否则排查时看不到是哪一环红了）；前端缓存版本号曾被写死为 ?v=16 导致全屏按钮点了没反应，改成随 arch 版本走才根治"
+      ],
+      "techStack": [
+        "TypeScript (Node 24 零构建)",
+        "SQLite 外部状态台账",
+        "声明式质量闸门",
+        "契约冻结与快照回滚",
+        "FFmpeg / ffprobe 成片校验",
+        "CDP 浏览器自动化",
+        "Vitest / node:test 断言"
+      ],
+      "screenshot": "",
+      "link": "",
+      "status": "shipped"
+    },
+    {
+      "id": "proj-042",
+      "title": "adl 云 GPU 算力调度 CLI（自助抢卡 + 预算闸门 + 台账对账）",
+      "category": "交付工程 / 算力编排",
+      "public": true,
+      "description": "把云 GPU 租用平台从「人肉点网页」变成一条可脚本化的命令行：查型号、比价、下单、开机、连 SSH、关机释放全流程 CLI 化，抢不到卡就自动重试，每次下单都写台账，账单与卡时能对上账。",
+      "highlights": [
+        "CLI 合同是照着实测出来的，不是照着文档抄的：adl.mjs 79 行实现 8 个子命令（gpu 查型号与余量 / specs 查规格与时价 / quote 比价 / create 下单 / ls 列实例 / ssh 取连接信息 / release 释放 / budget 查余额），请求头固定带 Authorization + origin + referer，登录令牌从本地 .token_art 读取而非写死在代码里；另有 adlb.mjs 243 行是浏览器内版，走 CDP 在已登录页面里发请求，让网站自己带鉴权头与风控 Cookie",
+        "预算闸门是真拦得住的：create 先调 /order/price/preview/pro 拿实时报价，报价超上限直接退出不下单；无 --yes 一律走 dryrun 只打印不提交（下单与释放两条命令都如此）；每次成功下单都往 adl_ledger.jsonl 追加一行（时间、卡型、规格、实例名、单价、返回码），账单可对账",
+        "计费单位与时间戳是两个真踩过的坑：平台 payg_price 字段单位是毫元（1680 表示 ¥1.68/时，不是 ¥1680），CLI 里统一用 yuan() 除以 1000 再格式化；实例接口的 started_at / stopped_at 是 {Time, Valid} 嵌套对象，直接 new Date() 会得到 NaN，必须取 .Time 再断言 isFinite —— 这类字段坑不实测根本写不对",
+        "可用性探针必须选对端点：ComfyUI 实例的就绪探测只能用 service_6008 子域（https://u934260-<uuid>.weste.seetacloud.com:8443/comfy/system_stats），connect.weste.seetacloud.com:8443 与裸 <实例前缀>.weste.seetacloud.com:8443 都返回 404，用错端点会把「实例没起来」误判成「服务坏了」",
+        "抢卡是一条会演进的链路：抢卡脚本从 v1 迭代到 v6，最终版自动重试到有库存并提交开机，power_on 轮询按 15 秒/轮推进；配套的批量链式生成脚本一次跑完整条出片链并落 out/ 目录；整套脚本对中文路径做 fileURLToPath 转换、ESM 不混用 require",
+        "资源生命周期要主动收：release 命令先调 power_off 再轮询状态直到 shutdown 才调 release 真正释放实例，避免只关机不释放继续占配额；开机后 ssh_command 与 ssh_port 每次都变且关机后仍显示旧值，所以连接信息必须每次现取、绝不跨轮次缓存 —— 这是最容易写出幽灵故障的地方"
+      ],
+      "techStack": [
+        "Node.js ESM (adl.mjs / adlb.mjs)",
+        "AutoDL / seetacloud API",
+        "CDP 浏览器自动化",
+        "预算闸门与 dryrun",
+        "JSONL 台账对账",
+        "ComfyUI 探活"
+      ],
+      "screenshot": "",
+      "link": "",
+      "status": "shipped"
+    },
+    {
+      "id": "proj-043",
+      "title": "赛事投屏系统与门店档案（Socket.IO 多屏同步 + 零依赖会员中心）",
+      "category": "全栈开发 / 实时应用",
+      "public": true,
+      "description": "一套给线下门店用的赛事大屏与会员管理系统：控制台改动通过 Socket.IO 实时下发到所有大屏，门店配置与盲注方案可命名保存、跨设备复用；配套的会员中心用 Node 原生模块写成单文件服务、零第三方依赖。",
+      "highlights": [
+        "多屏实时同步是核心：server.js 822 行 + public/js/control.js 1650 行 + display.html 1552 行共约 4887 行前端与服务端代码，Socket.IO 4.8.4（唯一运行时依赖）承载 createScreenRoom / joinControlRoom / updateData / updateStyle / timerCtrl / reserveMatch / showRank 等十余个事件，控制台改数据改样式与大屏逐帧对齐",
+        "门店档案把配置从「一次性设置」变成可复用资产：/api/stores 存整份 cfg 与 style 快照，MAX_STORES 限流、配置体上限 400KB、后端强制校验 name 非空与 cfg 为对象（数组也拒），同门店按名称覆盖更新并回写 storeId 到门店配置；选中门店后编辑 1.5 秒自动回写该门店",
+        "方案库与门店档案都做了状态隔离的坑：控制台原有 STORE_KEY 是「屏幕列表」的 localStorage 键，门店标识必须另起 STORE_ID_KEY（ptv.storeId.v1），重复声明会互相覆盖导致门店名串台；新电视只在本次显式选择门店时才套用配置，已有房间数据优先，避免把上一家店的配置带过去",
+        "鉴权分层到路由级：控制台登录走密码 + HttpOnly 签名 Cookie（Max-Age 7 天、SameSite=Lax），登录失败按 IP 计数，超过阈值直接 429 限流 1 分钟；/tests/ 路径保留 Basic Auth 未动，公开大屏与受控控制台各自独立",
+        "会员中心是零依赖单文件服务：server.mjs 1054 行，import 只有 node:http / fs / path / crypto / url 五个内置模块加三个本地 lib，无任何第三方包；JSON 存 data/db.json，分层模块拆为 tiers（等级与进度）/ time（时区与排班日期）/ db（原子读写）三类",
+        "部署形态是标准 Linux 反代组合：Node 服务监听 127.0.0.1:8788 由 Nginx 反代，systemd 托管会员中心监听 127.0.0.1:8790 并由 nginx snippets 片段反代到 /member/；远端执行走独立的 ssh2 工具脚本（本机一份密钥、不落密码），运行数据仅 rooms.json 与 uploads 备份即可迁移"
+      ],
+      "techStack": [
+        "Node.js 22 + Socket.IO 4.8.4",
+        "原生 HTTP / 无框架后端",
+        "Nginx 反向代理",
+        "systemd 托管",
+        "HttpOnly Cookie 会话",
+        "JSON 文件原子存储",
+        "ssh2 远程运维"
       ],
       "screenshot": "",
       "link": "",

@@ -1,0 +1,175 @@
+<!-- 赛事投屏系统与门店档案 - 独立内容页 -->
+<div class="detail-content-block">
+  <h2 class="detail-subtitle">📺 让控制台改一下，所有大屏立刻同步</h2>
+  <p class="detail-lead">线下门店的赛事大屏有一个刚性要求：<strong>控制台改数据、改样式，大屏必须逐帧跟上</strong>。同时每家店的配置都不一样，重复设置一次就错一次 —— 所以这套系统的两个核心是<strong>Socket.IO 多屏同步</strong>与<strong>门店档案</strong>。</p>
+
+  <div class="arch-grid">
+    <div class="arch-card">
+      <div class="arch-card-tag lv1">实时同步</div>
+      <h3 class="arch-card-title">十余个事件把控制台与大屏连起来</h3>
+      <p class="arch-card-desc"><code>server.js</code> 822 行 + <code>public/js/control.js</code> 1650 行 + <code>display.html</code> 1552 行，前端与服务端共约 4887 行。Socket.IO 4.8.4 是唯一运行时依赖。</p>
+      <ul class="card-highlights">
+        <li>createScreenRoom / joinControlRoom / leaveControlRoom 管房间</li>
+        <li>updateData / updateStyle / syncIconData / syncLogoData 管内容</li>
+        <li>timerCtrl / reserveMatch / showRank / screen:toggleChips 管赛程</li>
+      </ul>
+    </div>
+
+    <div class="arch-card">
+      <div class="arch-card-tag lv2">门店档案</div>
+      <h3 class="arch-card-title">配置从「一次性设置」变成可复用资产</h3>
+      <p class="arch-card-desc"><code>/api/stores</code> 存整份 cfg 与 style 快照，按门店名覆盖更新并把 storeId 回写进门店配置；选中门店后编辑 <strong>1.5 秒自动回写</strong>该门店。</p>
+      <ul class="card-highlights">
+        <li>MAX_STORES 限流、配置体上限 400KB</li>
+        <li>后端强制校验 name 非空、cfg 必须是对象（数组也拒）</li>
+        <li>同门店按名称覆盖，不产生重复档案</li>
+      </ul>
+    </div>
+
+    <div class="arch-card">
+      <div class="arch-card-tag lv3">键名隔离</div>
+      <h3 class="arch-card-title">STORE_KEY 撞车会让门店名串台</h3>
+      <p class="arch-card-desc">控制台原有 <code>STORE_KEY</code> 是「屏幕列表」的 localStorage 键。门店标识若复用同一个键名，<strong>互相覆盖</strong>，A 店的名字会跑到 B 店屏幕上。</p>
+      <ul class="card-highlights">
+        <li>门店另起 STORE_ID_KEY：ptv.storeId.v1</li>
+        <li>两个键语义必须分开，不能重复声明</li>
+        <li>这条是线上排查出来的，不是设计时就想到的</li>
+      </ul>
+    </div>
+
+    <div class="arch-card">
+      <div class="arch-card-tag lv4">配置继承</div>
+      <h3 class="arch-card-title">新屏幕不自动套用旧门店配置</h3>
+      <p class="arch-card-desc">新电视只在<strong>本次显式选择门店</strong>时才套用配置，已有房间数据优先 —— 否则会把上一家店的配置无声带过来。</p>
+      <ul class="card-highlights">
+        <li>显式选择 vs 默认继承，两条路径分开</li>
+        <li>已有房间数据优先级最高</li>
+        <li>避免「换台电视就把店名改了」</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- 实测数据 -->
+  <h2 class="detail-subtitle">📊 代码规模与部署形态实测</h2>
+  <p class="detail-lead">以下数字由本轮直接读取源文件统计，不是估算。</p>
+
+  <div class="bench-wrap">
+    <h3 class="bench-title">📈 代码与部署实测</h3>
+    <div class="bench-table-scroll">
+      <table class="bench-table">
+        <thead>
+          <tr>
+            <th>项</th>
+            <th>实测值</th>
+            <th>说明</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>投屏系统前端 + 服务端</td>
+            <td>约 4,887 行</td>
+            <td>control.js 1650 / display.html 1552 / server.js 822 / 其余页面 863</td>
+          </tr>
+          <tr>
+            <td>运行时依赖</td>
+            <td>socket.io 4.8.4（唯一）</td>
+            <td>其余全部用 Node 原生模块</td>
+          </tr>
+          <tr>
+            <td>会员中心</td>
+            <td>server.mjs 1054 行</td>
+            <td>零第三方依赖，仅 5 个 node: 内置模块 + 3 个本地 lib</td>
+          </tr>
+          <tr>
+            <td>本地分层</td>
+            <td>tiers / time / db</td>
+            <td>等级与进度、时区与排班日期、原子读写</td>
+          </tr>
+          <tr>
+            <td>数据存储</td>
+            <td>JSON 文件</td>
+            <td>rooms.json 原子写 + uploads 目录，无数据库</td>
+          </tr>
+          <tr class="bench-total">
+            <td>部署形态</td>
+            <td>Nginx + systemd + 127.0.0.1 回环</td>
+            <td>服务只监听回环，公网入口统一走 Nginx 反代</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="bench-note">💡 <strong>可复用经验：</strong>服务只监听 <code>127.0.0.1</code>、公网入口一律走 Nginx 反代 —— 这样换端口、加 WAF、调证书都在 Nginx 一层做，不用动应用代码。</p>
+  </div>
+
+  <!-- 鉴权 -->
+  <h2 class="detail-subtitle">🔐 鉴权要分层到路由级</h2>
+
+  <div class="arch-grid">
+    <div class="arch-card">
+      <div class="arch-card-tag lv1">控制台</div>
+      <h3 class="arch-card-title">密码 + HttpOnly 签名 Cookie</h3>
+      <p class="arch-card-desc">控制台登录走密码校验，签发 HttpOnly Cookie（Max-Age 7 天、SameSite=Lax）。HttpOnly 让脚本读不到会话，配合签名防止被伪造。</p>
+      <ul class="card-highlights">
+        <li>会话 7 天有效，SameSite=Lax</li>
+        <li>登录失败按 IP 计数，超阈值直接 429</li>
+        <li>限流窗口 1 分钟，命中即拒</li>
+      </ul>
+    </div>
+
+    <div class="arch-card">
+      <div class="arch-card-tag lv2">公开与受控</div>
+      <h3 class="arch-card-title">大屏公开、控制台受控、/tests/ 保留 Basic Auth</h3>
+      <p class="arch-card-desc">大屏页面是给店里电视看的，本来就要公开；控制台必须登录；<code>/tests/</code> 路径继续保留 Basic Auth 未动 —— <strong>三档权限各自独立，不互相牵连</strong>。</p>
+      <ul class="card-highlights">
+        <li>公开面与受控面分离设计</li>
+        <li>改鉴权不影响已部署的大屏</li>
+      </ul>
+    </div>
+
+    <div class="arch-card">
+      <div class="arch-card-tag lv3">运维</div>
+      <h3 class="arch-card-title">远端执行走独立 ssh2 工具脚本</h3>
+      <p class="arch-card-desc">本机一份密钥、不落密码，通过独立的 ssh2 工具脚本在服务器上执行命令。运行数据只需备份 rooms.json 与 uploads 目录即可迁移。</p>
+      <ul class="card-highlights">
+        <li>密钥本地保存，密码不写进脚本</li>
+        <li>数据层极简，迁移成本低</li>
+        <li>systemd 托管会员中心，Nginx snippets 反代 /member/</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- 沉淀 -->
+  <div class="arch-tips">
+    <h3 class="bench-title">📌 三条可迁移的工程结论</h3>
+    <div class="arch-tips-grid">
+      <div class="arch-tip">
+        <span class="arch-tip-tag">原则 1</span>
+        <p><strong>不同语义的存储键必须分开</strong><br><span class="arch-tip-note">屏幕列表键 ≠ 门店标识键</span></p>
+      </div>
+      <div class="arch-tip">
+        <span class="arch-tip-tag">原则 2</span>
+        <p><strong>默认继承是最危险的默认值</strong><br><span class="arch-tip-note">新设备要显式选择才套配置</span></p>
+      </div>
+      <div class="arch-tip">
+        <span class="arch-tip-tag">原则 3</span>
+        <p><strong>零依赖不是炫技，是可维护性</strong><br><span class="arch-tip-note">单文件服务换个 Node 版本就能跑</span></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 技术栈 -->
+  <div class="arch-tips" style="margin-top:24px">
+    <h3 class="bench-title">🧰 技术栈</h3>
+    <div class="arch-tips-grid">
+      <div class="arch-tip">
+        <span class="tech-badge">Node.js 22 + Socket.IO 4.8.4</span>
+        <span class="tech-badge">原生 HTTP / 无框架后端</span>
+        <span class="tech-badge">Nginx 反向代理</span>
+        <span class="tech-badge">systemd 托管</span>
+        <span class="tech-badge">HttpOnly Cookie 会话</span>
+        <span class="tech-badge">JSON 文件原子存储</span>
+        <span class="tech-badge">ssh2 远程运维</span>
+      </div>
+    </div>
+  </div>
+</div>

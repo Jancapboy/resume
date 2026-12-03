@@ -1,0 +1,164 @@
+<!-- adl 云 GPU 算力调度 CLI - 独立内容页 -->
+<div class="detail-content-block">
+  <h2 class="detail-subtitle">💰 把「人肉点网页」变成一条可脚本化的命令行</h2>
+  <p class="detail-lead">租云 GPU 的真实痛点不是「买不到卡」，而是<strong>平台没有可脚本化的接口</strong>：查余量、比价、下单、开机、拿连接信息、关机释放，全靠人在网页上点。这个项目的 CLI 合同是<strong>一条条实测出来的</strong>，不是照着文档抄的。</p>
+
+  <div class="arch-grid">
+    <div class="arch-card">
+      <div class="arch-card-tag lv1">CLI 合同</div>
+      <h3 class="arch-card-title">8 个子命令覆盖完整生命周期</h3>
+      <p class="arch-card-desc"><code>adl.mjs</code> 79 行实现 8 个子命令：<code>gpu</code> 查型号与余量、<code>specs</code> 查规格与时价、<code>quote</code> 比价、<code>create</code> 下单、<code>ls</code> 列实例、<code>ssh</code> 取连接信息、<code>release</code> 释放、<code>budget</code> 查余额。</p>
+      <ul class="card-highlights">
+        <li>请求头固定带 Authorization + origin + referer</li>
+        <li>登录令牌从本地 .token_art 读取，不写死在代码里</li>
+        <li>另有 adlb.mjs 243 行是浏览器内版</li>
+      </ul>
+    </div>
+
+    <div class="arch-card">
+      <div class="arch-card-tag lv2">绕过风控</div>
+      <h3 class="arch-card-title">让网站自己带鉴权头与风控 Cookie</h3>
+      <p class="arch-card-desc"><code>adlb.mjs</code> 走 CDP 在<strong>已登录的页面里</strong>发请求 —— 鉴权头、Cookie 与风控全部由网站自己带，从根上绕开「用脚本请求被风控」的问题。</p>
+      <ul class="card-highlights">
+        <li>自动找 Chrome/Playwright Chromium 并拉起带调试端口的实例</li>
+        <li>从 localStorage 取 token，无需手工导出</li>
+        <li>CDP 不可达时明确报错退出，不静默失败</li>
+      </ul>
+    </div>
+
+    <div class="arch-card">
+      <div class="arch-card-tag lv3">预算闸门</div>
+      <h3 class="arch-card-title">报价超上限直接退出，不下单</h3>
+      <p class="arch-card-desc"><code>create</code> 先调 <code>/order/price/preview/pro</code> 拿实时报价，超上限直接退出；没有 <code>--yes</code> 一律走 dryrun 只打印不提交 —— <strong>下单与释放两条命令都如此</strong>。</p>
+      <ul class="card-highlights">
+        <li>每次成功下单追加一行到 adl_ledger.jsonl</li>
+        <li>台账记时间、卡型、规格、实例名、单价、返回码</li>
+        <li>账单可对账：budget 子命令查余额与累计消耗</li>
+      </ul>
+    </div>
+
+    <div class="arch-card">
+      <div class="arch-card-tag lv4">可用性探针</div>
+      <h3 class="arch-card-title">探针端点选错，排查方向就全错</h3>
+      <p class="arch-card-desc">ComfyUI 实例的就绪探测只能用 <code>service_6008</code> 子域。换成 connect 域名或裸实例前缀，<strong>都返回 404</strong> —— 而 404 会被误读成「服务坏了」。</p>
+      <ul class="card-highlights">
+        <li>正确：https://u934260-&lt;uuid&gt;.weste.seetacloud.com:8443/comfy/system_stats</li>
+        <li>错误：connect.weste.seetacloud.com:8443 → 404</li>
+        <li>错误：裸 &lt;实例前缀&gt;.weste.seetacloud.com:8443 → 404</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- 实测数据 -->
+  <h2 class="detail-subtitle">📊 实测数据与字段坑</h2>
+  <p class="detail-lead">这一节的每个数字都来自本轮直接读源码与脚本复现，是最容易写错也最容易误导排查方向的部分。</p>
+
+  <div class="bench-wrap">
+    <h3 class="bench-title">📈 两个必须记住的字段坑</h3>
+    <div class="bench-table-scroll">
+      <table class="bench-table">
+        <thead>
+          <tr>
+            <th>坑</th>
+            <th>表现</th>
+            <th>正确处理</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>payg_price 单位是毫元</td>
+            <td>1680 会被当成 ¥1680/时</td>
+            <td class="best">1680 = ¥1.68/时，统一用 yuan() 除 1000</td>
+          </tr>
+          <tr>
+            <td>started_at / stopped_at 是嵌套对象</td>
+            <td>直接 new Date() 得到 NaN</td>
+            <td class="best">取 .Time 再断言 isFinite</td>
+          </tr>
+          <tr>
+            <td>ssh_command / ssh_port 每次开机都变</td>
+            <td>关机后仍显示旧值，跨轮次缓存即幽灵故障</td>
+            <td class="best">连接信息每次现取，绝不缓存</td>
+          </tr>
+          <tr class="bench-total">
+            <td>实例接口字段形态</td>
+            <td>{Time, Valid} 嵌套</td>
+            <td>取 .Time 并 isFinite 断言</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="bench-note">💡 <strong>可复用经验：</strong>第三方平台的 API 文档几乎不会告诉你字段的真实形态。<strong>把响应打出来看一眼</strong>比读十页文档有用 —— <code>started_at</code> 那个 NaN 就是靠打印响应才定位到的。</p>
+  </div>
+
+  <!-- 抢卡链路 -->
+  <h2 class="detail-subtitle">🔁 抢卡是会演进的链路，不是一次性脚本</h2>
+
+  <div class="arch-grid">
+    <div class="arch-card">
+      <div class="arch-card-tag lv1">重试演进</div>
+      <h3 class="arch-card-title">从 v1 到 v6 才把「抢不到」变成「排队等」</h3>
+      <p class="arch-card-desc">抢卡脚本迭代到 v6，最终版自动重试到有库存并提交开机，<code>power_on</code> 轮询按 15 秒/轮推进。早期版本是「查一次、没有就算了」，卡在稀缺卡型上完全不可用。</p>
+      <ul class="card-highlights">
+        <li>自动重试到有库存 → 提交开机 → 轮询就绪</li>
+        <li>批量链式生成脚本一次跑完整条出片链</li>
+        <li>产出落 out/ 目录，脚本与产物分离</li>
+      </ul>
+    </div>
+
+    <div class="arch-card">
+      <div class="arch-card-tag lv2">资源回收</div>
+      <h3 class="arch-card-title">只关机不释放，等于继续占配额</h3>
+      <p class="arch-card-desc"><code>release</code> 先调 <code>power_off</code>，再轮询状态直到 <code>shutdown</code> 才调 <code>release</code> 真正释放实例。少一步就等于卡还在计费池里。</p>
+      <ul class="card-highlights">
+        <li>关机与释放是两件事，必须都做</li>
+        <li>轮询确认状态，避免刚关就释释放失败</li>
+      </ul>
+    </div>
+
+    <div class="arch-card">
+      <div class="arch-card-tag lv3">脚本工程</div>
+      <h3 class="arch-card-title">中文路径与 ESM 的两个必修点</h3>
+      <p class="arch-card-desc">脚本跑在中文目录下，路径必须用 <code>fileURLToPath</code> 转换；ESM 里不能混用 <code>require</code>，只能用 <code>import</code>。这两点不处理，脚本在别人机器上一跑就挂。</p>
+      <ul class="card-highlights">
+        <li>fileURLToPath 处理中文目录</li>
+        <li>ESM 统一用 import，不混 require</li>
+        <li>Node fetch 原生可用，不引第三方 HTTP 库</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- 沉淀 -->
+  <div class="arch-tips">
+    <h3 class="bench-title">📌 三条可迁移的工程结论</h3>
+    <div class="arch-tips-grid">
+      <div class="arch-tip">
+        <span class="arch-tip-tag">原则 1</span>
+        <p><strong>花钱的接口必须先有预算闸门</strong><br><span class="arch-tip-note">报价超上限就退出，dryrun 默认开</span></p>
+      </div>
+      <div class="arch-tip">
+        <span class="arch-tip-tag">原则 2</span>
+        <p><strong>每次花钱都写台账</strong><br><span class="arch-tip-note">JSONL 追加，账单可对账</span></p>
+      </div>
+      <div class="arch-tip">
+        <span class="arch-tip-tag">原则 3</span>
+        <p><strong>探针端点错了比没有探针更糟</strong><br><span class="arch-tip-note">404 会被误读成服务坏了</span></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 技术栈 -->
+  <div class="arch-tips" style="margin-top:24px">
+    <h3 class="bench-title">🧰 技术栈</h3>
+    <div class="arch-tips-grid">
+      <div class="arch-tip">
+        <span class="tech-badge">Node.js ESM (adl.mjs / adlb.mjs)</span>
+        <span class="tech-badge">AutoDL / seetacloud API</span>
+        <span class="tech-badge">CDP 浏览器自动化</span>
+        <span class="tech-badge">预算闸门与 dryrun</span>
+        <span class="tech-badge">JSONL 台账对账</span>
+        <span class="tech-badge">ComfyUI 探活</span>
+      </div>
+    </div>
+  </div>
+</div>
