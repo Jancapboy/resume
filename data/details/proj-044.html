@@ -1,0 +1,231 @@
+<!-- orch 工厂化编排体系 v2 - 独立内容页 -->
+<div class="detail-content-block">
+  <h2 class="detail-subtitle">🏭 从「编排台」到「工厂」：判红自己修</h2>
+  <p class="detail-lead">v1 解决的是「计划与证据不丢」，v2 解决的是「系统能不能自己判断这次活干得好不好」。两代之间的分水岭是：<strong>判据从静态阈值升级为感知判据</strong>——闸门开始真的去看画面，而不是只核对元数据里写了几个字段。</p>
+
+  <div class="arch-grid">
+    <div class="arch-card">
+      <div class="arch-card-tag lv1">控制面</div>
+      <h3 class="arch-card-title">容量预检：派单前就拦下不可能的活</h3>
+      <p class="arch-card-desc">派单前先算「这次要出多少段 vs 能力能出多少个唯一状态」，不够就直接拦下并算出重复轮数，而不是等渲完 5 轮才发现。</p>
+      <ul class="card-highlights">
+        <li>零依赖 TS 控制面 506 行：capacity 127 / loopgate 113 / gates 140 / contracts 54 / jobs 72 / registry 16</li>
+        <li>33 段配 7 套视觉 → 拦下并算出重复 4.71 轮</li>
+        <li>能力未声明容量 → 默认 fail-closed（不猜）</li>
+        <li>显式声明 repeat_policy=cycles 才放行，并附 warn</li>
+        <li>core.test.ts 容量段 6 项断言全通过</li>
+      </ul>
+    </div>
+
+    <div class="arch-card">
+      <div class="arch-card-tag lv2">感知闸门</div>
+      <h3 class="arch-card-title">循环感是看出来的，不是声明出来的</h3>
+      <p class="arch-card-desc">180 秒教学片连续 5 轮「闸门全绿但用户看着在循环」——根因是闸门只读元数据。改成抽 1fps 灰帧算 MAD 矩阵后，循环才第一次被真正检出。</p>
+      <ul class="card-highlights">
+        <li>最像间隔与相邻帧差比值 ≤1.6 → 判循环</li>
+        <li>静止底图占比 ≥90% → 告警；相邻帧差 &lt;0.05 → 判 static_clip</li>
+        <li>full_sem 实测 ratio 2.98（adjacent 5.022 / best_lag 5s / best_mad 14.982）</li>
+        <li>static_pixel_ratio 0.241、distinct_clusters 33、far_min_ratio 4.58、inner_median 2.04 全 PASS</li>
+        <li>负向用例同样要能判红：全静止片段必须判红</li>
+      </ul>
+    </div>
+
+    <div class="arch-card">
+      <div class="arch-card-tag lv3">Skill 契约</div>
+      <h3 class="arch-card-title">skill 只声明能力，绝不声明顺序</h3>
+      <p class="arch-card-desc">取 Dify 的可注册可校验、DSH 的灵活可组合两端之长：清单只写能力契约，解析器给候选和理由，顺序交给编排器。</p>
+      <ul class="card-highlights">
+        <li>目录化 skill.json：produces / bindsTo / requires / gates / inject / scope</li>
+        <li>作用域 global / project / task / tag，notFor 负向优先于正向</li>
+        <li>解析器返回 top-k 候选 + 每个候选的取舍理由 + missingCapability 可执行提示</li>
+        <li>决策落盘 var/skill-decisions/ 可审计</li>
+        <li>skills 测试 16 项全通过；15 个技能目录全部迁移 legacy=0</li>
+      </ul>
+    </div>
+
+    <div class="arch-card">
+      <div class="arch-card-tag lv1">工厂形态</div>
+      <h3 class="arch-card-title">出片不依赖 LLM，长能力走自建</h3>
+      <p class="arch-card-desc">运行期由本地 Python 渲染器执行，完全不需要智能体；只有开发期遇到能力库未命中，才派 coding agent 写渲染器并过冻结闸门才入库。</p>
+      <ul class="card-highlights">
+        <li>capability-builder 三条红线：不信 dispatch.ok 只认磁盘、闸门原文逐字回灌、轮数用尽即失败</li>
+        <li>缺 renderer 自动触发 builder → 过观感闸门 → 重新绑定</li>
+        <li>失败写 var/auto-build-last.json，不静默通过</li>
+        <li>builder.test.ts 5 项断言全通过</li>
+      </ul>
+    </div>
+
+    <div class="arch-card">
+      <div class="arch-card-tag lv2">新能力 ①</div>
+      <h3 class="arch-card-title">webapp：LLM 出数据，确定性生成器出站点</h3>
+      <p class="arch-card-desc">此前 worker 只产文本、deliver_kind=code 被并入 text，「做 web 应用」必然假成功。补法是让 LLM 只负责出 spec，站点由零依赖 Python 生成器确定性产出。</p>
+      <ul class="card-highlights">
+        <li>tools/webapp/gen.py：spec JSON → 6 页 + app.css + data.json，零外链</li>
+        <li>tools/webapp/check.py：六页齐 / 内容标记 / 零外链 / 无占位符 / 导航完整 / 六类数据非空，fail-closed</li>
+        <li>实测 external_refs 0 / placeholders 0 / nav_gaps 0 / viewport_missing 0 / html 13036 字节</li>
+        <li>版式从 78 → 20 → 3 → 0 收敛（字号收敛、窄屏导航横滑、表格 .scroll、卡片 min-width:0）</li>
+        <li>skill.json 登记 produces=webapp，capabilities.json 登记 output=site</li>
+      </ul>
+    </div>
+
+    <div class="arch-card">
+      <div class="arch-card-tag lv2">新能力 ②</div>
+      <h3 class="arch-card-title">assetwall：真实素材目录 → 记忆图 → 照片墙</h3>
+      <p class="arch-card-desc">把 1060 张真实素材目录摄入成可查询的记忆图，再渲染成 5 页照片墙——这是「长记忆」的一次真跑通验证，不是模拟数据。</p>
+      <ul class="card-highlights">
+        <li>ingest.py → 80 实体（40 角色 / 24 集 / 16 分镜）+ 64 关系（appears_in 18 / co_appears 30 / has_shot 16）</li>
+        <li>gen.py 渲染 5 页：照片墙 158 张真实图片 / 角色 / 关系 SVG / 剧集 / 记忆台账，图片压到 720 宽</li>
+        <li>check.py 实测 missing_images 0 / char_without_image 0 / bad_endpoints 0 / dup_pairs 0 / external_refs 0</li>
+        <li>memory_hash 只对 entities+relations 取哈希，两次间隔 3 秒摄入均为 ad8c1cfd1adb7805</li>
+        <li>ASSETWALL_INTENT 分支从自然语言逐级按空白回退取目录</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- 量化 -->
+  <h2 class="detail-subtitle">📐 v1 → v2 的能力增量</h2>
+  <p class="detail-lead">v1 的闸门过审出片、契约冻结、架构快照回滚在 v2 中<strong>原样保留</strong>，v2 是叠加不是替换。以下数字全部为本轮实测复核值。</p>
+
+  <div class="bench-wrap">
+    <h3 class="bench-title">📊 v2 控制面与能力实测</h3>
+    <div class="bench-table-scroll">
+      <table class="bench-table">
+        <thead>
+          <tr>
+            <th>维度</th>
+            <th>v1（proj-041 阶段）</th>
+            <th>v2（本项目）</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>闸门类型</td>
+            <td>静态阈值（时长 / 帧数 / 字节 / 标签重叠）</td>
+            <td class="best">静态阈值 + 感知判据（灰帧 MAD）</td>
+          </tr>
+          <tr>
+            <td>派单前校验</td>
+            <td>无</td>
+            <td class="best">容量预检 fail-closed（33vs7 拦下，算出 4.71 轮）</td>
+          </tr>
+          <tr>
+            <td>Skill 机制</td>
+            <td>代码内注册</td>
+            <td class="best">目录化声明式契约 + 作用域 + 可解释解析</td>
+          </tr>
+          <tr>
+            <td>能力缺失</td>
+            <td>需人工补渲染器</td>
+            <td class="best">capability-builder 自动写 + 过冻结闸门入库</td>
+          </tr>
+          <tr>
+            <td>渲染器数量</td>
+            <td>12 个目录</td>
+            <td class="best">13 个目录（新增 webapp）</td>
+          </tr>
+          <tr>
+            <td>Skill 清单</td>
+            <td>旧版 3 个（legacy）</td>
+            <td class="best">15 个目录化清单，legacy=0</td>
+          </tr>
+          <tr class="bench-total">
+            <td>测试断言</td>
+            <td>node:test 断言</td>
+            <td class="best">skills 16 / builder 5 / gates 6 / core 容量段 6 全通过</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="bench-note">💡 <strong>口径说明：</strong>core.test.ts 另有 3 项断言在本机失败，原因是 <code>spawnSync ffmpeg ENOENT</code>——本机未安装 ffmpeg，与业务逻辑无关；容量预检段 6 项断言全部通过。</p>
+  </div>
+
+  <!-- 踩坑 -->
+  <h2 class="detail-subtitle">🧪 踩坑与解法</h2>
+  <p class="detail-lead">这一轮的价值不在「多了几个功能」，而在每条规则背后都有一个真实的失败案例。</p>
+
+  <div class="bench-wrap">
+    <h3 class="bench-title">🔧 六个真实的坑</h3>
+    <div class="bench-table-scroll">
+      <table class="bench-table">
+        <thead>
+          <tr>
+            <th>现象</th>
+            <th>根因</th>
+            <th>解法</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>180 秒片连续 5 轮「闸门全绿但看着在循环」</td>
+            <td>闸门只读元数据，从不感知画面</td>
+            <td class="best">抽 1fps 灰帧算 MAD 矩阵做感知判据</td>
+          </tr>
+          <tr>
+            <td>「做 web 应用」任务必然假成功</td>
+            <td>worker 只产文本，deliver_kind=code 被并入 text</td>
+            <td class="best">LLM 只出 spec，站点由确定性生成器产出</td>
+          </tr>
+          <tr>
+            <td>角色图漏检</td>
+            <td>按目录判角色图，会漏掉放在项目根与集目录下的 Sheet</td>
+            <td class="best">按文件名 <code>角色_*_Sheet|合板</code> 判</td>
+          </tr>
+          <tr>
+            <td>appears_in 只有 18 条</td>
+            <td>全集角色 Sheet 只有身份、没有出场证据</td>
+            <td class="best">承认口径限制，不伪造出场关系</td>
+          </tr>
+          <tr>
+            <td>闸门误判 30 对共演边不对称</td>
+            <td>按双向校验，而数据本就按名字排序存唯一一条</td>
+            <td class="best">闸门改为无序对唯一性校验</td>
+          </tr>
+          <tr class="bench-total">
+            <td>收尾证据被拒</td>
+            <td>证据目录不是文件</td>
+            <td class="best">证据只收文件</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- 沉淀 -->
+  <div class="arch-tips">
+    <h3 class="bench-title">📌 三条可迁移的结论</h3>
+    <div class="arch-tips-grid">
+      <div class="arch-tip">
+        <span class="arch-tip-tag">原则 1</span>
+        <p><strong>闸门必须感知产物本身</strong><br><span class="arch-tip-note">只查元数据的闸门永远查不出「看着在循环」</span></p>
+      </div>
+      <div class="arch-tip">
+        <span class="arch-tip-tag">原则 2</span>
+        <p><strong>能力契约与执行顺序要分开声明</strong><br><span class="arch-tip-note">skill 只说能做什么，编排器决定先做什么</span></p>
+      </div>
+      <div class="arch-tip">
+        <span class="arch-tip-tag">原则 3</span>
+        <p><strong>运行期与开发期分开建模</strong><br><span class="arch-tip-note">出片不依赖 LLM，长能力才走自建与冻结验收</span></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="bench-wrap">
+    <h3 class="bench-title">🧰 技术栈</h3>
+    <div class="bench-table-scroll">
+      <table class="bench-table">
+        <tbody>
+          <tr>
+            <td><span class="tech-badge">TypeScript (Node 零构建)</span></td>
+            <td><span class="tech-badge">Python 渲染器</span></td>
+            <td><span class="tech-badge">零依赖控制面 TS</span></td>
+            <td><span class="tech-badge">声明式 Skill 契约</span></td>
+            <td><span class="tech-badge">感知循环闸门 (MAD)</span></td>
+            <td><span class="tech-badge">能力自建 Builder</span></td>
+            <td><span class="tech-badge">确定性站点生成器</span></td>
+            <td><span class="tech-badge">记忆图谱资产墙</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

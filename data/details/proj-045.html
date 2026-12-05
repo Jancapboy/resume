@@ -1,0 +1,169 @@
+<!-- 漫剧工作台连续性三锁机检与批量重渲放行体系 - 独立内容页 -->
+<div class="detail-content-block">
+  <h2 class="detail-subtitle">🎯 把「角色凭空消失」变成机器能判红的问题</h2>
+  <p class="detail-lead">用户报了三个缺陷：<strong>小男孩时有时无、一个在岸上一个在船上、船向岛行驶但岛跟着移动</strong>。表面看是三个 bug，根因其实都在同一处——「剧本→提示词」这一步没有把约束写进正文，模型就只能自由发挥。</p>
+
+  <div class="arch-grid">
+    <div class="arch-card">
+      <div class="arch-card-tag lv1">锁 1</div>
+      <h3 class="arch-card-title">CAST LOCK · 角色在场</h3>
+      <p class="arch-card-desc">绑定了角色就必须全部在画面内，不得消失、不得被替换、不得重复。用 <code>&lt;Subject N&gt;</code> 编号加名字，模型才认得出来是谁。</p>
+      <ul class="card-highlights">
+        <li>从 seg.assets 里按 <code>CHR:</code> 正则抽角色</li>
+        <li>角色集去重后逐个拼成 <code>&lt;Subject 1&gt; 名字</code> 形式</li>
+        <li>无绑定角色时显式写 <code>(no bound character)</code>，不静默省略</li>
+        <li>正文 summary 与动作描述里也必须实际出现锁内角色</li>
+      </ul>
+    </div>
+
+    <div class="arch-card">
+      <div class="arch-card-tag lv2">锁 2</div>
+      <h3 class="arch-card-title">POSITION LOCK · 位置不互换</h3>
+      <p class="arch-card-desc">位置按动作语义判成三态，每种给出不同的物理自洽描述，而不是笼统写「保持位置」。</p>
+      <ul class="card-highlights">
+        <li><strong>water</strong>（落水 / 水中 / 游回 / 扶船舷）：一人在水里扶着船舷，其余留在船上</li>
+        <li><strong>shore</strong>（沙滩 / 岸上 / beach）：人在搁浅船旁的沙上，无人下水、无人坐在船里</li>
+        <li><strong>boat</strong>（默认）：全员在船内，无人站岸上或沙滩上</li>
+        <li>三条描述结尾统一加「Positions are fixed and must not swap」</li>
+      </ul>
+    </div>
+
+    <div class="arch-card">
+      <div class="arch-card-tag lv3">锁 3</div>
+      <h3 class="arch-card-title">CAMERA LOCK · 机位锁死背景</h3>
+      <p class="arch-card-desc">「船动岛也动」本质是机位没锁——模型把背景当成随主体一起平移。按两种镜头场景给出各自自洽的机位描述。</p>
+      <ul class="card-highlights">
+        <li><strong>驶离镜头</strong>（含驶离 / 离岸 / 出航 / sail away）：机位 locked-off 在岸上，船远离变小、城堡与岸线钉在原位，背景不得与船同行</li>
+        <li><strong>船上跟随镜头</strong>：机位 rigidly mounted 固定在船上，船体与舷缘不动，岸与远处岛屿单向滑过并缓慢缩小，恰好一个背景方向</li>
+        <li>两者都显式写明 no pan / no tilt / no zoom / no tracking / no cut 中该禁的部分</li>
+        <li>另检 cameraPlan：只有镜头数与时间码骨架（缺景别/机位/运镜）也要报问题</li>
+      </ul>
+    </div>
+
+    <div class="arch-card">
+      <div class="arch-card-tag lv1">落点</div>
+      <h3 class="arch-card-title">机检接在渲染入口上</h3>
+      <p class="arch-card-desc">锁不是提示词里的一句要求，而是所有渲染路径自动继承的闸门——不靠上层自觉。</p>
+      <ul class="card-highlights">
+        <li>continuity_guard_lib.mjs 93 行纯函数：只算锁、写锁、审锁，不碰文件不调渲染</li>
+        <li>接入 prompt-validation.mjs（641 行）的 structIssues，所有渲染入口自动继承</li>
+        <li>插入位置：锁块紧跟 STYLE LOCK 第一行之后，并标注 highest priority after the style lock</li>
+        <li>插入是幂等的：已有 [CONTINUITY LOCK] 标记则不重复写，并做回读校验</li>
+        <li>写锁前先剔除卡面专用语（纯白无缝背景＋平光无阴影）——否则与场景光照冲突</li>
+      </ul>
+    </div>
+
+    <div class="arch-card">
+      <div class="arch-card-tag lv2">中英对照</div>
+      <h3 class="arch-card-title">不映射就会把「有写」误判成「没写」</h3>
+      <p class="arch-card-desc">投喂稿正文是英文，而 planKey 是中文。不做别名映射，机检会把写对了的角色判成「未写进正文」。</p>
+      <ul class="card-highlights">
+        <li>内置 7 组别名对照：鲁滨孙 / 鲁滨逊 ↔ Robinson Crusoe / Robinson / Crusoe</li>
+        <li>伊斯玛 ↔ Ismael / Isma、佐立 / 佐里 ↔ Xury / Zorri、星期五 ↔ Friday</li>
+        <li>船长 ↔ the captain / captain</li>
+        <li>命中判定为「中文名或任一别名出现在正文」即算在场</li>
+      </ul>
+    </div>
+
+    <div class="arch-card">
+      <div class="arch-card-tag lv2">放行</div>
+      <h3 class="arch-card-title">先抽样再全量，别改完就烧钱</h3>
+      <p class="arch-card-desc">批量重渲是按机时计费的，所以「改完直接全量」是把风险放大到几百段。放行规则把验证放在烧钱之前。</p>
+      <ul class="card-highlights">
+        <li>全量前必须先产 1~3 段新样片</li>
+        <li>样片须分别覆盖驶离、船上对话、水边三种场景</li>
+        <li>旧版锁生成的样片不得用于验收新版锁</li>
+        <li>只有三锁不合格镜头数从 114 降到 0 后才提交重跑</li>
+        <li>重写前自动备份为 project.json.bak-locks-20261204051952</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- 量化 -->
+  <h2 class="detail-subtitle">📐 缺陷修复与重跑规模</h2>
+  <p class="detail-lead">以下数字全部来自当轮机检输出与任务台账，不是估算。</p>
+
+  <div class="bench-wrap">
+    <h3 class="bench-title">📊 连续性缺陷修复量化</h3>
+    <div class="bench-table-scroll">
+      <table class="bench-table">
+        <thead>
+          <tr>
+            <th>项目</th>
+            <th>修复前</th>
+            <th>修复后</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>三锁不合格镜头数</td>
+            <td>114 段</td>
+            <td class="best">0 段</td>
+          </tr>
+          <tr>
+            <td>第 6 集「离岸海面」机检命中率</td>
+            <td>21 / 21 段命中三锁问题</td>
+            <td class="best">0（改写后全部合格）</td>
+          </tr>
+          <tr>
+            <td>该段提示词长度</td>
+            <td>5685 字符</td>
+            <td class="best">6209 字符</td>
+          </tr>
+          <tr>
+            <td>本次重跑规模</td>
+            <td>—</td>
+            <td class="best">115 段（第 6 集 21 + 第 7/8/9 集不合格 62 + 待出片 32）</td>
+          </tr>
+          <tr>
+            <td>预估成本</td>
+            <td>—</td>
+            <td class="best">双卡 8~10 小时，机时费约 ¥32</td>
+          </tr>
+          <tr class="bench-total">
+            <td>浪费的算力</td>
+            <td colspan="2">旧驱动被杀后约 10 分钟的孤儿任务被中断，浪费约 ¥0.5</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="bench-note">💡 <strong>为什么改写稿能修好：</strong>修改稿明确「鲁滨孙、伊斯玛、佐立全程在船上、机位锁定」，并声明「船驶向远处岛屿时背景不得与船一起平移」——把物理约束写进正文，而不是指望模型自己遵守抽象规则。</p>
+  </div>
+
+  <!-- 沉淀 -->
+  <div class="arch-tips">
+    <h3 class="bench-title">📌 三条可迁移的结论</h3>
+    <div class="arch-tips-grid">
+      <div class="arch-tip">
+        <span class="arch-tip-tag">原则 1</span>
+        <p><strong>缺陷要归因到「约束没写进正文」这一层</strong><br><span class="arch-tip-note">不是模型不听话，是没给它可听的话</span></p>
+      </div>
+      <div class="arch-tip">
+        <span class="arch-tip-tag">原则 2</span>
+        <p><strong>机检接在渲染入口上，而不是靠人记得检查</strong><br><span class="arch-tip-note">闸门在树上，纪律在纸上</span></p>
+      </div>
+      <div class="arch-tip">
+        <span class="arch-tip-tag">原则 3</span>
+        <p><strong>按机时计费的批量任务必须先抽样</strong><br><span class="arch-tip-note">1~3 段样片的成本换几百段的确定性</span></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="bench-wrap">
+    <h3 class="bench-title">🧰 技术栈</h3>
+    <div class="bench-table-scroll">
+      <table class="bench-table">
+        <tbody>
+          <tr>
+            <td><span class="tech-badge">Node.js ESM</span></td>
+            <td><span class="tech-badge">连续性三锁机检</span></td>
+            <td><span class="tech-badge">分镜提示词契约</span></td>
+            <td><span class="tech-badge">幂等插入与回读校验</span></td>
+            <td><span class="tech-badge">批量重渲放行规则</span></td>
+            <td><span class="tech-badge">备份回滚</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

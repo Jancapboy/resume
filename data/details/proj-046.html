@@ -1,0 +1,209 @@
+<!-- orch 教学片渲染器去周期化与 33 唯一设计态改造 - 独立内容页 -->
+<div class="detail-content-block">
+  <h2 class="detail-subtitle">🎞️ 「看着在循环」不是错觉，是一个可以测出来的数</h2>
+  <p class="detail-lead">180 秒教学片连续 5 轮被判「短片段循环」，但所有闸门都显示全绿。这次不调参数、不换素材，而是<strong>把渲染器本身改掉</strong>——先量清楚周期从哪来，再让画面在数学上不可能重复。</p>
+
+  <div class="arch-grid">
+    <div class="arch-card">
+      <div class="arch-card-tag lv1">病因</div>
+      <h3 class="arch-card-title">7 套设计稿轮播 33 段</h3>
+      <p class="arch-card-desc">渲染器原本只有 7 套设计稿，按 <code>ai % 7</code> 轮播。33 段旁白配 7 套视觉，重复 4.71 轮——用户看 10 秒就能察觉，但元数据里一切正常。</p>
+      <ul class="card-highlights">
+        <li>段数 33 vs 唯一视觉 7 → 容量预检拦下，算出 4.71 轮</li>
+        <li>轮播索引是根因：相同 ai 值渲染出完全相同的画面</li>
+        <li>闸门此前不感知画面，所以 5 轮全绿</li>
+      </ul>
+    </div>
+
+    <div class="arch-card">
+      <div class="arch-card-tag lv2">改造</div>
+      <h3 class="arch-card-title">33 个唯一设计态 × 8 维</h3>
+      <p class="arch-card-desc">不是简单加图，而是把「设计」结构化成 8 个可组合维度，并让每一态在维度上与其他态拉开距离。</p>
+      <ul class="card-highlights">
+        <li>STAGE_DESIGN 33 项 × 8 维：family / layout / scale / mirror / plates / bars / particles / glyph</li>
+        <li>索引只用 stage_index，段序变了也不会撞同一套视觉</li>
+        <li>内建断言任意两项至少 3 维不同（实测最小差异 4 维）</li>
+        <li>meta 里 stage_states 记 33 个互不相同的状态</li>
+        <li>实测 stage_states 33/33、轮播索引零命中</li>
+      </ul>
+    </div>
+
+    <div class="arch-card">
+      <div class="arch-card-tag lv3">根因</div>
+      <h3 class="arch-card-title">所有运动都只由段内比例 tu 决定</h3>
+      <p class="arch-card-desc">这是比「视觉不够」更隐蔽的一层：每个段内部都好看，但段的运动规律完全一样，于是周期 = 段长。</p>
+      <ul class="card-highlights">
+        <li>阅读线 <code>(secs * tu / 5.3) % 2</code> 折返</li>
+        <li>缓推镜每段重置 0.975 → 1.0</li>
+        <li>显影时刻也是 tu 的函数</li>
+        <li>于是周期 = 段长 5.318 秒，3 段 ≈ 16 秒正好撞上 best_lag</li>
+      </ul>
+    </div>
+
+    <div class="arch-card">
+      <div class="arch-card-tag lv1">修法</div>
+      <h3 class="arch-card-title">三处去周期化</h3>
+      <p class="arch-card-desc">让运动的相位来自全片而不是来自段内，段与段之间就再也不会对齐。</p>
+      <ul class="card-highlights">
+        <li>阅读线改全局单调相位：每段 0.62~1.42 趟按段散列，单程往下、带尾淡出带首淡入换行</li>
+        <li>缓推镜改全片单程 0.966 → 1.0（p = 全片进度），不按段重置</li>
+        <li>显影叠加段索引相位 ±0.045、速度 0.82~1.24</li>
+      </ul>
+    </div>
+
+    <div class="arch-card">
+      <div class="arch-card-tag lv2">验证</div>
+      <h3 class="arch-card-title">离线复算 harness</h3>
+      <p class="arch-card-desc">改渲染参数要反复出片才能看效果，一轮几分钟。改成直接调 <code>build_at</code> 出帧、复刻闸门指标，迭代成本降一个数量级。</p>
+      <ul class="card-highlights">
+        <li>var/look_r4/sim.py + lg.py + msim.py 直接出帧复刻 loopgate 与 motion 指标</li>
+        <li>比真渲视频快 10 倍，秒级迭代</li>
+        <li>支持 WM3_NO_SCAN / WM3_NO_PUSH / WM3_NO_REVEAL 三个环境变量做消融</li>
+        <li>消融量出：缓推镜每帧整幅重采样在 1fps 下贡献 adjacent_mad 8.94 中的 3.74 —— 与内容无关的假运动</li>
+        <li>结论留档 var/look-r4-report.md</li>
+      </ul>
+    </div>
+
+    <div class="arch-card">
+      <div class="arch-card-tag lv3">顺手修</div>
+      <h3 class="arch-card-title">两个渲染缺陷</h3>
+      <p class="arch-card-desc">改造过程中暴露出两个独立 bug，都会静默毁掉画面质量。</p>
+      <ul class="card-highlights">
+        <li>PIL 在 RGBA 画布上不做 alpha 混合 → 改为 RGB 画布 + mode=RGBA</li>
+        <li>标签按位置桶去重，把 33 段压成 3 条 → 键带上 act 后 labels 99 / 重叠 0</li>
+        <li>成片 175.5 秒 / 4212 帧 / 24fps，交付 wm33_v6.mp4</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- 量化 -->
+  <h2 class="detail-subtitle">📐 改造前后量化对比</h2>
+  <p class="detail-lead">关键在于：这些改善<strong>不是把画面弄静换来的</strong>。帧差中位数反而上升了 56%。</p>
+
+  <div class="bench-wrap">
+    <h3 class="bench-title">📊 循环感与画质指标</h3>
+    <div class="bench-table-scroll">
+      <table class="bench-table">
+        <thead>
+          <tr>
+            <th>指标</th>
+            <th>改造前</th>
+            <th>改造后</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>唯一设计态</td>
+            <td>7（轮播）</td>
+            <td class="best">33（内建断言最小差异 4 维）</td>
+          </tr>
+          <tr>
+            <td>loopgate ratio</td>
+            <td>1.52（用户投诉那版）</td>
+            <td class="best">2.98（adjacent 5.022 / best 14.982 / lag 5s）</td>
+          </tr>
+          <tr>
+            <td>check_states distinct_clusters</td>
+            <td>16</td>
+            <td class="best">33</td>
+          </tr>
+          <tr>
+            <td>far_min_ratio</td>
+            <td>0.43</td>
+            <td class="best">4.58</td>
+          </tr>
+          <tr>
+            <td>24fps 帧差中位数</td>
+            <td>0.407</td>
+            <td class="best">0.635（&gt;0.4 的帧对 50.8% → 88.3%）</td>
+          </tr>
+          <tr>
+            <td>视频体积</td>
+            <td>23.9 MB</td>
+            <td class="best">6.6 MB</td>
+          </tr>
+          <tr class="bench-total">
+            <td>码率</td>
+            <td>1091 kb/s</td>
+            <td class="best">299 kb/s（去掉重采样抖动）</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="bench-note">💡 <strong>关键反证：</strong>帧差中位数从 0.407 升到 0.635、超过 0.4 的帧对从 50.8% 提升到 88.3%，说明修复不是靠「让画面变静」蒙混过关；同时体积从 23.9MB 降到 6.6MB、码率从 1091 降到 299 kb/s，是抖动重采样被去掉的结果。</p>
+  </div>
+
+  <div class="bench-wrap">
+    <h3 class="bench-title">🔧 闸门实测输出</h3>
+    <div class="bench-table-scroll">
+      <table class="bench-table">
+        <thead>
+          <tr>
+            <th>闸门</th>
+            <th>实测输出</th>
+            <th>结论</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>感知循环闸门</td>
+            <td>未检出周期复现（最像间隔 5s，比值 2.98 &gt; 1.6）；静态像素占比 0.241</td>
+            <td class="best">PASS</td>
+          </tr>
+          <tr>
+            <td>观感闸门</td>
+            <td>176 帧；有效内容占比中位 28.6% / 最低 19.0%；平均亮度中位 208.4；标题 14.7% / 主图 24.5% / 结论 48.6%</td>
+            <td class="best">PASS</td>
+          </tr>
+          <tr>
+            <td>运动闸门</td>
+            <td>351 帧；baseline 2.919；33 段；distinct_clusters 33；collide_groups 空；far_min_ratio 4.58；far_median 8.27；adjacent_min_ratio 4.47；inner_median 2.04</td>
+            <td class="best">PASS</td>
+          </tr>
+          <tr class="bench-total">
+            <td>语义闸门</td>
+            <td>33 段 | 缺要素 0 段 | 声明了却空白的标签 0 处</td>
+            <td class="best">PASS</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- 沉淀 -->
+  <div class="arch-tips">
+    <h3 class="bench-title">📌 三条可迁移的结论</h3>
+    <div class="arch-tips-grid">
+      <div class="arch-tip">
+        <span class="arch-tip-tag">原则 1</span>
+        <p><strong>「像循环」的解法在渲染器，不在参数</strong><br><span class="arch-tip-note">调参数改不了「每段运动规律相同」这个结构</span></p>
+      </div>
+      <div class="arch-tip">
+        <span class="arch-tip-tag">原则 2</span>
+        <p><strong>相位必须来自全片，不能来自段内</strong><br><span class="arch-tip-note">段内自洽的规律重复 33 次就是循环</span></p>
+      </div>
+      <div class="arch-tip">
+        <span class="arch-tip-tag">原则 3</span>
+        <p><strong>把验证做成离线 harness 再改渲染</strong><br><span class="arch-tip-note">10 倍迭代提速，直接决定能不能试出好参数</span></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="bench-wrap">
+    <h3 class="bench-title">🧰 技术栈</h3>
+    <div class="bench-table-scroll">
+      <table class="bench-table">
+        <tbody>
+          <tr>
+            <td><span class="tech-badge">Python</span></td>
+            <td><span class="tech-badge">PIL 渲染</span></td>
+            <td><span class="tech-badge">灰帧 MAD 感知检测</span></td>
+            <td><span class="tech-badge">消融实验</span></td>
+            <td><span class="tech-badge">离线复算 Harness</span></td>
+            <td><span class="tech-badge">H.264 编码</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
