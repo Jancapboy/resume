@@ -1,0 +1,210 @@
+<!-- Live2D 口型同步三通路：真跟随、节奏兜底与无声呼吸降级 - 独立内容页 -->
+<div class="detail-content-block">
+  <h2 class="detail-subtitle">👄 让嘴真的动起来，而不是「大概在动」</h2>
+  <p class="detail-lead">2D 形象接 TTS 说话，最容易交付的是「看起来在动」。这里把口型同步按<strong>可用音频通路分三档降级</strong>，每档都给出可量化的开合幅度与音素跟随率，并且保证任何一档失效都不白屏。</p>
+
+  <div class="arch-grid">
+    <div class="arch-card">
+      <div class="arch-card-tag lv1">通路一</div>
+      <h3 class="arch-card-title">云端 TTS：真正的音素级跟随</h3>
+      <p class="arch-card-desc">有真实音频元素时，把音频本身交给运行时，口型就能跟着音素走，而不是跟着字数走。</p>
+      <ul class="card-highlights">
+        <li>云端 TTS 产出真实 <code>&lt;audio&gt;</code> 元素，经 window 事件转交运行时的 <code>DH_MOUTH.attach(audio)</code></li>
+        <li>实测开合幅度 open <strong>0.049 → 0.896</strong>，音素跟随 voiced <strong>11/15</strong></li>
+        <li>运行时侧只认 <code>DH_MOUTH</code> 一个接口，attach / detach 成对</li>
+        <li>接口缺失或异常只记一次告警，不打断播放</li>
+      </ul>
+    </div>
+
+    <div class="arch-card">
+      <div class="arch-card-tag lv2">通路二</div>
+      <h3 class="arch-card-title">系统 TTS：节奏兜底，不冒充音素对齐</h3>
+      <p class="arch-card-desc">系统语音合成没有音频元素可用，此时只能按字数与语速近似，但必须诚实地说明这是哪一种。</p>
+      <ul class="card-highlights">
+        <li>改由字数与语速合成 16 kHz 单声道 WAV：每音节约 <strong>0.235 s</strong>、峰值 <strong>32000</strong>、频率带 <strong>150–210 Hz</strong></li>
+        <li>实测 open 峰值 <strong>0.619 / 0.639</strong>，voiced <strong>10/12</strong> 与 <strong>11/14</strong></li>
+        <li>代码与文档都明确标注这是<strong>节奏近似而非音素对齐</strong>，不把兜底说成跟随</li>
+        <li>语速变化要能带进合成（每音节时长按速率缩放并做上下限钳制）</li>
+      </ul>
+    </div>
+
+    <div class="arch-card">
+      <div class="arch-card-tag lv3">通路三</div>
+      <h3 class="arch-card-title">两者都不可用：只呼吸，并说一声</h3>
+      <p class="arch-card-desc">最容易被省略、但最不能省的一档：没有声音来源时，形象仍应活着，但不能假装在说话。</p>
+      <ul class="card-highlights">
+        <li>降级为只呼吸眨眼，并打一条告警</li>
+        <li>宁可不动也不假装在说 —— 静默失败比不开口更糟</li>
+        <li>降级状态必须对用户可见，而不是只在控制台留一行字</li>
+        <li>降级不阻塞界面其余部分</li>
+      </ul>
+    </div>
+
+    <div class="arch-card">
+      <div class="arch-card-tag lv1">根因</div>
+      <h3 class="arch-card-title">「看起来在动但其实没动」的真正原因</h3>
+      <p class="arch-card-desc">这类缺陷最难查：功能看起来正常、界面也没有报错，但嘴就是不动。</p>
+      <ul class="card-highlights">
+        <li>音量置 0 会让送进分析图的信号<strong>直接为 0</strong>，嘴完全不动（实测 open 恒为 0）</li>
+        <li>音量需留在 <strong>0.18</strong> 左右，同时把 PCM 打到<strong>满量程</strong>，嘴才有可见开合</li>
+        <li>两个量必须同时满足 —— 只调一个都不行，这是定位花时间的关键</li>
+        <li>结论直接写进实现，不是留在记忆里</li>
+      </ul>
+    </div>
+
+    <div class="arch-card">
+      <div class="arch-card-tag lv2">兜底</div>
+      <h3 class="arch-card-title">运行时挂不上，必须退回静态立绘</h3>
+      <p class="arch-card-desc">Live2D 运行时是运行时资源，可能缺失、可能加载失败；这时界面不能空白。</p>
+      <ul class="card-highlights">
+        <li>挂载前先探测运行时是否存在，缺失直接回退静态立绘</li>
+        <li>就绪等待 <strong>4 秒</strong>超时后告警降级，不无限等待</li>
+        <li>实测两个运行时文件均已就位（973 KB 与 1.99 MB）</li>
+        <li>降级路径与主路径共用同一套形象资源，不额外维护</li>
+      </ul>
+    </div>
+
+    <div class="arch-card">
+      <div class="arch-card-tag lv3">形态</div>
+      <h3 class="arch-card-title">数字人模式与能力包落地</h3>
+      <p class="arch-card-desc">口型同步之外，还要把「以形象为主」这件事本身做完整，并适配运行环境的文件加载限制。</p>
+      <ul class="card-highlights">
+        <li>数字人模式为全屏独立形态：只渲染形象、最多两行字幕（说完 6 秒淡出）、低调的退出入口</li>
+        <li>模式判定顺序明确：URL 参数优先，其次本地设置，最后本地镜像的偏好</li>
+        <li>能力包因 WebView 只能加载应用内文件，构建期需镜像到应用目录并生成注册表</li>
+        <li>形象内置两套并支持自定义待机视频；人设走 <code>policy.system</code> 注入，注入预算 420 字</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- 量化 -->
+  <h2 class="detail-subtitle">📐 三通路实测对照</h2>
+  <p class="detail-lead">下表把三档通路的实测数字并排放在一起 —— <strong>差别就是「真跟随」与「差不多在动」的区别</strong>。</p>
+
+  <div class="bench-wrap">
+    <h3 class="bench-title">📊 开合幅度与音素跟随率</h3>
+    <div class="bench-table-scroll">
+      <table class="bench-table">
+        <thead>
+          <tr>
+            <th>通路</th>
+            <th>音频来源</th>
+            <th>open 实测</th>
+            <th>voiced 实测</th>
+            <th>性质</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>一 · 云端 TTS</td>
+            <td>真实 &lt;audio&gt; 元素</td>
+            <td class="best">0.049 → 0.896</td>
+            <td class="best">11/15</td>
+            <td>音素级跟随</td>
+          </tr>
+          <tr>
+            <td>二 · 系统 TTS</td>
+            <td>无音频元素，按字数合成</td>
+            <td class="best">0.619（另一档 0.639）</td>
+            <td class="best">10/12（另一档 11/14）</td>
+            <td>节奏近似，非音素对齐</td>
+          </tr>
+          <tr>
+            <td>三 · 无可用音频</td>
+            <td>无</td>
+            <td>仅呼吸</td>
+            <td>—</td>
+            <td>降级并告警</td>
+          </tr>
+          <tr class="bench-total">
+            <td>音量陷阱</td>
+            <td>el.volume = 0</td>
+            <td class="best">恒为 0（完全不动）</td>
+            <td>—</td>
+            <td>需留 0.18 且 PCM 打满量程</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="bench-note">💡 <strong>关键反证：</strong>通路二的 open 峰值 0.619 并不低，看起来「动得很自然」—— 但 voiced 只有 10/12，说明它跟上的是句子节奏而不是音素。这正是不能把兜底通路说成跟随通路的原因。</p>
+  </div>
+
+  <div class="bench-wrap">
+    <h3 class="bench-title">🔧 降级判定与实现规模</h3>
+    <div class="bench-table-scroll">
+      <table class="bench-table">
+        <thead>
+          <tr>
+            <th>检查项</th>
+            <th>实测 / 实测值</th>
+            <th>处置</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>运行时存在性</td>
+            <td>挂载前先探测（两个运行时文件：973 KB / 1.99 MB）</td>
+            <td class="best">缺失即回退静态立绘</td>
+          </tr>
+          <tr>
+            <td>运行时就绪等待</td>
+            <td>4,000 ms 上限</td>
+            <td class="best">超时告警并降级，不无限等待</td>
+          </tr>
+          <tr>
+            <td>口型接口可用性</td>
+            <td>运行时暴露 <code>DH_MOUTH.attach / detach</code></td>
+            <td class="best">接口为 null 或非接口型 → 只告警一次</td>
+          </tr>
+          <tr>
+            <td>声音来源优先级</td>
+            <td>云端 TTS → 系统 TTS → 无</td>
+            <td class="best">逐级降级，每级结论可量化</td>
+          </tr>
+          <tr class="bench-total">
+            <td>实现规模</td>
+            <td>口型桥接 234 行 / 数字人全屏模式 455 行 / 样式 189 行</td>
+            <td class="best">人设注入走 policy.system，预算 420 字</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- 沉淀 -->
+  <div class="arch-tips">
+    <h3 class="bench-title">📌 三条可迁移的结论</h3>
+    <div class="arch-tips-grid">
+      <div class="arch-tip">
+        <span class="arch-tip-tag">原则 1</span>
+        <p><strong>兜底不能冒充主路径</strong><br><span class="arch-tip-note">节奏近似就说节奏近似，别包装成音素跟随</span></p>
+      </div>
+      <div class="arch-tip">
+        <span class="arch-tip-tag">原则 2</span>
+        <p><strong>降级要看得见</strong><br><span class="arch-tip-note">静默失败比不开口更难排查</span></p>
+      </div>
+      <div class="arch-tip">
+        <span class="arch-tip-tag">原则 3</span>
+        <p><strong>「不动」的问题往往不在同步逻辑</strong><br><span class="arch-tip-note">音量与信号幅值两个量要一起查</span></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="bench-wrap">
+    <h3 class="bench-title">🧰 技术栈</h3>
+    <div class="bench-table-scroll">
+      <table class="bench-table">
+        <tbody>
+          <tr>
+            <td><span class="tech-badge">Live2D Runtime</span></td>
+            <td><span class="tech-badge">DH_MOUTH 口型接口</span></td>
+            <td><span class="tech-badge">WebAudio 合成</span></td>
+            <td><span class="tech-badge">数字人全屏模式</span></td>
+            <td><span class="tech-badge">persona policy.system 注入</span></td>
+            <td><span class="tech-badge">TypeScript</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

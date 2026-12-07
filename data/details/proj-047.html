@@ -1,0 +1,217 @@
+<!-- 影核工作台本机算力仲裁层：四阶段独占让位与显存守门 - 独立内容页 -->
+<div class="detail-content-block">
+  <h2 class="detail-subtitle">🎛️ 一张卡上同时跑四个模型，难的不是调度，是「谁该让谁」</h2>
+  <p class="detail-lead">出图要显存、配音要显存、转写要显存、识图也要显存。这四件事挤在一张消费级卡上时，真正的工程量不在写调度算法，而在把「让位」这件事变成<strong>可判定、可观测、不靠人盯</strong>的规则。</p>
+
+  <div class="arch-grid">
+    <div class="arch-card">
+      <div class="arch-card-tag lv1">病因</div>
+      <h3 class="arch-card-title">显存是共享的，需求是独占的</h3>
+      <p class="arch-card-desc">本机 ComfyUI 实测占用 <code>22.0 G</code>，而配音只需要约 7 G —— 卡上有余量，但配音模型根本起不来，因为余量被占着。</p>
+      <ul class="card-highlights">
+        <li>实测把本机 ComfyUI 停掉后，显存占用从 22.0 G 降到 <strong>1064 MiB</strong>（可用回到 23.4 G）</li>
+        <li>关键结论：<strong>不是总量不够，是没有让位机制</strong></li>
+        <li>四个阶段被建模成互斥资源：出图 / 配音 / 转写 / 识图</li>
+        <li>同一引擎的连续任务保留模型，只放行竞争引擎</li>
+      </ul>
+    </div>
+
+    <div class="arch-card">
+      <div class="arch-card-tag lv2">守门</div>
+      <h3 class="arch-card-title">显存守门：阈值写进代码</h3>
+      <p class="arch-card-desc">「显存够不够」不能靠人估算成规则，必须由代码读出实际占用并给出确定结论。</p>
+      <ul class="card-highlights">
+        <li>出图阶段留 <strong>1024 MiB</strong> 余量，并单独算出「引擎自身占用」与「工作台以外程序占用」的差值</li>
+        <li>外部占用超过显卡总量 <strong>25%</strong> 才告警（且下限 2048 MiB，避免小卡误报）</li>
+        <li>配音 / 转写 / 识图硬性要求 <strong>3 GB</strong> 空闲，不满足直接拒绝启动</li>
+        <li>刚释放的显存可能晚一两秒才回落 —— 最多读 3 次、每次间隔 2 秒，仍不够才停</li>
+      </ul>
+    </div>
+
+    <div class="arch-card">
+      <div class="arch-card-tag lv3">语义</div>
+      <h3 class="arch-card-title">告警与拒绝是两种语义</h3>
+      <p class="arch-card-desc">同一套阈值体系下，出图与配音给出的结论完全不同 —— 这是刻意的区分，不是同一条规则的两种措辞。</p>
+      <ul class="card-highlights">
+        <li>出图：显存被外部程序占 <strong>17.0 GB</strong>（显卡共 24.0 GB、可用 2.0 GB）→ 只提示「可能吃紧」，继续生成</li>
+        <li>配音：可用只剩 <strong>2.0 GB</strong> → 直接报「低于配音的 3 GB 启动检查下限，请先释放显存再重试」</li>
+        <li>读不到显存数据（无卡 / 多卡 / 驱动不给数）→ <strong>一律不拦</strong>，避免拿不到数据就误杀正常作业</li>
+        <li>判据是「这次到底能不能跑」，不是「指标是否好看」</li>
+      </ul>
+    </div>
+
+    <div class="arch-card">
+      <div class="arch-card-tag lv1">识别</div>
+      <h3 class="arch-card-title">本机还是云端，不能靠端口号猜</h3>
+      <p class="arch-card-desc">误判的后果很直接：把云端服务当成本机模型去「释放」，会杀掉别人的进程。</p>
+      <ul class="card-highlights">
+        <li>识图服务只有落在本机环回口 <code>127.0.0.1:17741</code> 才算本机模型</li>
+        <li>实测：<code>127.0.0.1:17741</code> 判定为本机、<code>1.2.3.4:17741</code> 判定为否</li>
+        <li>另用进程命令行特征（llama-server / qwen3-vl / mmproj 等）识别自有模型进程</li>
+        <li>释放动作只允许作用于确认属于自己的进程，不做「按端口一刀切」</li>
+      </ul>
+    </div>
+
+    <div class="arch-card">
+      <div class="arch-card-tag lv2">编码</div>
+      <h3 class="arch-card-title">能给多少核，也得算进交付</h3>
+      <p class="arch-card-desc">出片失败不总是显存问题 —— 在共享主机上，CPU 配额被压缩才是更常见的那个坑。</p>
+      <ul class="card-highlights">
+        <li>Linux 下读 cgroup 的 <code>cpu.max</code> 配额算出真实可用核数</li>
+        <li>再用 <code>taskset</code> 按 <code>Cpus_allowed_list</code> 把 ffmpeg 绑到允许的核上</li>
+        <li>NVENC 硬件编码先探测再用；<strong>受限宿主下 execFile 会直接抛 spawn EPERM</strong></li>
+        <li>探测失败必须降级 CPU 编码，而不是让整条合成流程炸掉</li>
+      </ul>
+    </div>
+
+    <div class="arch-card">
+      <div class="arch-card-tag lv3">配套</div>
+      <h3 class="arch-card-title">配音「真的发声了」也要能判定</h3>
+      <p class="arch-card-desc">音频子系统不靠听感判断，而是自带可计算的特征。</p>
+      <ul class="card-highlights">
+        <li>自带 PCM 裁尾与基频中位数计算，用于判定配音是否真的出声</li>
+        <li>进程身份用 <code>/proc</code> 的 stat 校验，确认是自己拉起的模型进程才允许释放</li>
+        <li>算力仲裁层共 383 行、对外导出 24 个可测接口；音频子系统 306 行 / 11 个导出</li>
+        <li>全部挂在工作台主进程（4,060 行）上，由它统一调度</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- 量化 -->
+  <h2 class="detail-subtitle">📐 守门规则实测对照</h2>
+  <p class="detail-lead">下表每一行都是<strong>实跑出来的结论</strong>，不是设计意图。</p>
+
+  <div class="bench-wrap">
+    <h3 class="bench-title">📊 显存守门在不同占用下的判定</h3>
+    <div class="bench-table-scroll">
+      <table class="bench-table">
+        <thead>
+          <tr>
+            <th>场景</th>
+            <th>显卡 / 可用</th>
+            <th>实际判定</th>
+            <th>动作</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>出图 · 外部程序抢占</td>
+            <td>24.0 GB / 2.0 GB</td>
+            <td>外部占用约 17.0 GB（显卡共 24.0 GB，现在可用 2.0 GB）</td>
+            <td class="best">仅告警「显存可能吃紧」，继续生成</td>
+          </tr>
+          <tr>
+            <td>出图 · 正常</td>
+            <td>24.0 GB / 20.0 GB</td>
+            <td>无告警</td>
+            <td class="best">直接执行</td>
+          </tr>
+          <tr>
+            <td>配音 · 空闲不足</td>
+            <td>24.0 GB / 2.0 GB</td>
+            <td>可用显存只剩 2.0 GB，低于配音的 3 GB 启动检查下限</td>
+            <td class="best">拒绝启动，要求先释放显存</td>
+          </tr>
+          <tr>
+            <td>配音 · 空闲充足</td>
+            <td>24.0 GB / 12.0 GB</td>
+            <td>无告警</td>
+            <td class="best">直接执行</td>
+          </tr>
+          <tr class="bench-total">
+            <td>读不到显存数据</td>
+            <td>无卡 / 多卡 / 驱动不给数</td>
+            <td>无判定输出</td>
+            <td class="best">一律不拦（不因拿不到数据误杀作业）</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="bench-note">💡 <strong>关键反证：</strong>出图与配音面对同样的「可用 2.0 GB」给出的是两个不同结论 —— 出图继续跑、配音拒绝启动。这不是阈值不一致，而是两类作业对显存失败的代价不同：出图失败只是这一张，拒跑；配音启动失败会留下半开的模型进程，所以宁可直接拒。</p>
+  </div>
+
+  <div class="bench-wrap">
+    <h3 class="bench-title">🔧 本机 / 远端判定与配额实测</h3>
+    <div class="bench-table-scroll">
+      <table class="bench-table">
+        <thead>
+          <tr>
+            <th>检查项</th>
+            <th>实测输入</th>
+            <th>判定结果</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>识图服务归属</td>
+            <td>http://127.0.0.1:17741</td>
+            <td class="best">本机模型（可让位、可释放）</td>
+          </tr>
+          <tr>
+            <td>识图服务归属</td>
+            <td>http://1.2.3.4:17741</td>
+            <td class="best">非本机（不动）</td>
+          </tr>
+          <tr>
+            <td>转写服务归属</td>
+            <td>compute≠online 且环回 + 端口 8178 + 路径 /v1</td>
+            <td class="best">本机模型</td>
+          </tr>
+          <tr>
+            <td>显存余量常量</td>
+            <td>出图阶段保留</td>
+            <td class="best">1024 MiB</td>
+          </tr>
+          <tr>
+            <td>模型启动下限常量</td>
+            <td>配音 / 转写 / 识图</td>
+            <td class="best">3072 MiB（3 GB）</td>
+          </tr>
+          <tr class="bench-total">
+            <td>CPU 配额绑定</td>
+            <td>非 Linux 平台</td>
+            <td class="best">原样返回（不注入 taskset）</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- 沉淀 -->
+  <div class="arch-tips">
+    <h3 class="bench-title">📌 三条可迁移的结论</h3>
+    <div class="arch-tips-grid">
+      <div class="arch-tip">
+        <span class="arch-tip-tag">原则 1</span>
+        <p><strong>让位必须先于启动</strong><br><span class="arch-tip-note">总量够但被占着，等于不够</span></p>
+      </div>
+      <div class="arch-tip">
+        <span class="arch-tip-tag">原则 2</span>
+        <p><strong>读不到数据不等于不通过</strong><br><span class="arch-tip-note">拿不到显存就放行，别拿不到就误杀</span></p>
+      </div>
+      <div class="arch-tip">
+        <span class="arch-tip-tag">原则 3</span>
+        <p><strong>识别自己比释放自己更难</strong><br><span class="arch-tip-note">按端口一刀切会杀掉别人的进程</span></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="bench-wrap">
+    <h3 class="bench-title">🧰 技术栈</h3>
+    <div class="bench-table-scroll">
+      <table class="bench-table">
+        <tbody>
+          <tr>
+            <td><span class="tech-badge">Node.js ESM</span></td>
+            <td><span class="tech-badge">显存守门 (VRAM Guard)</span></td>
+            <td><span class="tech-badge">引擎互斥让位</span></td>
+            <td><span class="tech-badge">cgroup CPU 配额</span></td>
+            <td><span class="tech-badge">taskset 绑核</span></td>
+            <td><span class="tech-badge">NVENC 编码探测</span></td>
+            <td><span class="tech-badge">ComfyUI 引擎池</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

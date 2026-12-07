@@ -1,0 +1,265 @@
+<!-- 影核云端出片长跑驱动与算力自助恢复链 - 独立内容页 -->
+<div class="detail-content-block">
+  <h2 class="detail-subtitle">⛏️ 云端 GPU 按小时计费，一次网络抖动就可能白烧半小时</h2>
+  <p class="detail-lead">长跑出片的失败模式很阴险：作业已经停了，但实例还在计费、队列还在排空、没人再提交任务。这一轮把「跑一整轮出片」做成<strong>有台账、有状态判定、可一键恢复</strong>的长跑作业。</p>
+
+  <div class="arch-grid">
+    <div class="arch-card">
+      <div class="arch-card-tag lv1">调度</div>
+      <h3 class="arch-card-title">三阶段，而不是一锅端</h3>
+      <p class="arch-card-desc">把「哪些段要渲」拆成三类，每类的处置完全不同，混在一起跑就会重复烧 GPU 或卡在依赖上。</p>
+      <ul class="card-highlights">
+        <li>阶段 A 复用：已有成片且提示词未过期的段（实测 <strong>24 段</strong>）直接复用，不烧 GPU</li>
+        <li>阶段 B 渲染：按项目顺序逐段渲染（实测 <strong>99 段</strong>），顺序天然满足尾帧依赖</li>
+        <li>阶段 C 补跑：被前置段阻塞的段（defer 语义）回头再跑一轮</li>
+        <li>「上一段还有待更新内容」不是失败，是<strong>依赖未就绪</strong>，必须与真失败分开记</li>
+      </ul>
+    </div>
+
+    <div class="arch-card">
+      <div class="arch-card-tag lv2">台账</div>
+      <h3 class="arch-card-title">每一段都有可对账的记录</h3>
+      <p class="arch-card-desc">只打日志的作业无法回答「这一轮到底出了多少、卡在哪一类」，所以每段结果都落 JSONL。</p>
+      <ul class="card-highlights">
+        <li>本次实测 <strong>137 条</strong>段级记录</li>
+        <li>结果分布：ok <strong>84</strong> / defer <strong>26</strong> / error <strong>25</strong> / timeout <strong>2</strong></li>
+        <li>阶段分布：A 24 段、B 99 段，可逐条复盘</li>
+        <li>台账是恢复链的输入 —— 恢复时按台账判断哪些段真的需要重跑</li>
+      </ul>
+    </div>
+
+    <div class="arch-card">
+      <div class="arch-card-tag lv3">分类</div>
+      <h3 class="arch-card-title">失败是可分类的信号</h3>
+      <p class="arch-card-desc">把所有错误混成一坨，就只能人肉看日志。把错误分类后，每一类都对应确定动作。</p>
+      <ul class="card-highlights">
+        <li><code>spawn EPERM</code> —— <strong>22 次</strong>（受限宿主拦截子进程）</li>
+        <li>「当前出口不支持严格首帧」 —— <strong>21 次</strong>（出口能力问题，不是提示词问题）</li>
+        <li>「参考素材编号或帧角色已变化（Picture 1：空 → 首帧图）」 —— <strong>7 次</strong>（素材引用与提示词快照不一致）</li>
+        <li>「上一段还有待更新内容」 —— <strong>5 次</strong>；「回执参数不一致」 —— <strong>3 次</strong>；「连不上本机 ComfyUI」 —— <strong>2 次</strong></li>
+      </ul>
+    </div>
+
+    <div class="arch-card">
+      <div class="arch-card-tag lv1">恢复</div>
+      <h3 class="arch-card-title">恢复是一条命令</h3>
+      <p class="arch-card-desc">「先连上再说」的顺序不能错：实例没起来就建隧道，隧道通了但引擎没起就提交驱动，都会失败。</p>
+      <ul class="card-highlights">
+        <li>一条命令串起五步：<strong>实例开机 → SSH 隧道 18200→8188 → 远端 ComfyUI 保活 → 工作台 8790 → 驱动</strong></li>
+        <li>隧道侧用 paramiko 建 direct-tcpip 通道并保活，失败自动重连</li>
+        <li>实例侧开机后轮询到 <code>running</code> 才继续，不靠固定 sleep 赌时序</li>
+        <li>开机与隧道信息落盘成 <code>.ssh_current.json</code>，供下一轮直接复用</li>
+      </ul>
+    </div>
+
+    <div class="arch-card">
+      <div class="arch-card-tag lv2">成本</div>
+      <h3 class="arch-card-title">产出与花费都要能算</h3>
+      <p class="arch-card-desc">长跑作业如果只看出片数不算输入，就会越跑越贵还看不懂钱花在哪。</p>
+      <ul class="card-highlights">
+        <li>驱动累计产出 <strong>92 段</strong>渲染文件、约 <strong>568 MB</strong></li>
+        <li>成片侧累计 <strong>24 个 mp4</strong>，单文件最大 <strong>310 MB</strong>（含双语字幕版与配音版多版本）</li>
+        <li>「当前出口不支持严格首帧」这类问题重跑再多次也不会变好 —— 分类就是为了避免这种无效重试烧卡时费</li>
+        <li>段级台账让「哪几段值得重跑」变成可回答的问题</li>
+      </ul>
+    </div>
+
+    <div class="arch-card">
+      <div class="arch-card-tag lv3">留痕</div>
+      <h3 class="arch-card-title">踩过的坑写在实现里</h3>
+      <p class="arch-card-desc">长跑作业的坑几乎全是环境坑，写在记忆里迟早重踩。</p>
+      <ul class="card-highlights">
+        <li>受限宿主下 spawn 会直接抛 <code>EPERM</code>，这是环境限制不是代码 bug</li>
+        <li>隧道端口与工作台端口必须一一对应，否则驱动连的是空引擎（实测「连不上本机 ComfyUI」2 次）</li>
+        <li>「当前出口不支持严格首帧」是出口能力问题，调提示词解决不了</li>
+        <li>每段提交后要清掉本地回执，否则下次提交会被判「回执参数不一致」</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- 量化 -->
+  <h2 class="detail-subtitle">📐 一轮长跑的实测账本</h2>
+  <p class="detail-lead">下表是本次实际运行留下的记录，<strong>每一格都能在段级台账里逐条对上</strong>。</p>
+
+  <div class="bench-wrap">
+    <h3 class="bench-title">📊 段级台账结果分布</h3>
+    <div class="bench-table-scroll">
+      <table class="bench-table">
+        <thead>
+          <tr>
+            <th>结果</th>
+            <th>段数</th>
+            <th>含义</th>
+            <th>处置</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>ok</td>
+            <td class="best">84</td>
+            <td>渲染成功并产出成片</td>
+            <td>计入交付</td>
+          </tr>
+          <tr>
+            <td>defer</td>
+            <td class="best">26</td>
+            <td>前置段未就绪，依赖未满足</td>
+            <td>阶段 C 回头补跑</td>
+          </tr>
+          <tr>
+            <td>error</td>
+            <td class="best">25</td>
+            <td>真失败（EPERM / 出口能力 / 素材不一致等）</td>
+            <td>按错误分类分别处置</td>
+          </tr>
+          <tr>
+            <td>timeout</td>
+            <td class="best">2</td>
+            <td>轮询超时，状态未知</td>
+            <td>单独标记，不与失败混淆</td>
+          </tr>
+          <tr class="bench-total">
+            <td>合计</td>
+            <td class="best">137</td>
+            <td>阶段 A 24 段 + 阶段 B 99 段 + 其余补跑</td>
+            <td>每段可复盘</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="bench-note">💡 <strong>关键区分：</strong>defer 26 段与 error 25 段数量接近，但性质完全相反 —— defer 是「还没轮到」，error 是「做不成」。若把两者混在一起统计，就会把一批正常等待误判为失败并触发无意义的整轮重跑。</p>
+  </div>
+
+  <div class="bench-wrap">
+    <h3 class="bench-title">🔧 失败原因实测分布与对应动作</h3>
+    <div class="bench-table-scroll">
+      <table class="bench-table">
+        <thead>
+          <tr>
+            <th>失败原因</th>
+            <th>次数</th>
+            <th>根因层</th>
+            <th>正确处置</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>spawn EPERM</td>
+            <td class="best">22</td>
+            <td>宿主限制子进程</td>
+            <td>换受限环境下的执行路径，不重试</td>
+          </tr>
+          <tr>
+            <td>当前出口不支持严格首帧</td>
+            <td class="best">21</td>
+            <td>出口能力</td>
+            <td>换支持首尾帧的出口，重试无意义</td>
+          </tr>
+          <tr>
+            <td>Picture 1：空 → 首帧图</td>
+            <td class="best">7</td>
+            <td>素材引用 / 提示词快照</td>
+            <td>核对素材槽位与提示词引用后重生成提示词</td>
+          </tr>
+          <tr>
+            <td>上一段还有待更新内容</td>
+            <td class="best">5</td>
+            <td>段间依赖</td>
+            <td>归入 defer，阶段 C 补跑</td>
+          </tr>
+          <tr>
+            <td>回执参数不一致</td>
+            <td class="best">3</td>
+            <td>本地回执残留</td>
+            <td>提交前清理回执</td>
+          </tr>
+          <tr class="bench-total">
+            <td>连不上本机 ComfyUI</td>
+            <td class="best">2</td>
+            <td>隧道 / 引擎未就绪</td>
+            <td>恢复链按序补齐端口与引擎</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="bench-wrap">
+    <h3 class="bench-title">🔗 恢复链五步与实测产出</h3>
+    <div class="bench-table-scroll">
+      <table class="bench-table">
+        <thead>
+          <tr>
+            <th>步骤</th>
+            <th>动作</th>
+            <th>实测要点</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>1</td>
+            <td>实例开机</td>
+            <td>按实例 UUID 轮询到 <code>running</code> 才继续（不靠固定 sleep）</td>
+          </tr>
+          <tr>
+            <td>2</td>
+            <td>SSH 隧道</td>
+            <td>本地 18200 → 远端 8188，direct-tcpip 通道 + 保活 + 失败重连</td>
+          </tr>
+          <tr>
+            <td>3</td>
+            <td>远端 ComfyUI 保活</td>
+            <td>引擎未起就提交驱动 = 连空引擎</td>
+          </tr>
+          <tr>
+            <td>4</td>
+            <td>工作台拉起</td>
+            <td>监听 8790，驱动与台账共用</td>
+          </tr>
+          <tr class="bench-total">
+            <td>5</td>
+            <td>驱动执行</td>
+            <td>92 段渲染 / 约 568 MB；成片侧累计 24 个 mp4、单文件最大 310 MB</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- 沉淀 -->
+  <div class="arch-tips">
+    <h3 class="bench-title">📌 三条可迁移的结论</h3>
+    <div class="arch-tips-grid">
+      <div class="arch-tip">
+        <span class="arch-tip-tag">原则 1</span>
+        <p><strong>复用先于渲染</strong><br><span class="arch-tip-note">24 段已渲好的段不该再烧一次 GPU</span></p>
+      </div>
+      <div class="arch-tip">
+        <span class="arch-tip-tag">原则 2</span>
+        <p><strong>defer 不是失败</strong><br><span class="arch-tip-note">把等待误判成失败，代价是整轮重跑</span></p>
+      </div>
+      <div class="arch-tip">
+        <span class="arch-tip-tag">原则 3</span>
+        <p><strong>恢复顺序不能省步骤</strong><br><span class="arch-tip-note">省一步就把作业连到空引擎上</span></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="bench-wrap">
+    <h3 class="bench-title">🧰 技术栈</h3>
+    <div class="bench-table-scroll">
+      <table class="bench-table">
+        <tbody>
+          <tr>
+            <td><span class="tech-badge">Node.js ESM</span></td>
+            <td><span class="tech-badge">影核工作台 HTTP API</span></td>
+            <td><span class="tech-badge">段级 JSONL 台账</span></td>
+            <td><span class="tech-badge">AutoDL 实例 API</span></td>
+            <td><span class="tech-badge">SSH 隧道直连</span></td>
+            <td><span class="tech-badge">FFmpeg 出片</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
