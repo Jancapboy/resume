@@ -345,7 +345,7 @@ function handleSave(e) {
   };
 
   if (!formData.title || !formData.description) {
-    showToast('请填写项目标��和描述', 'error');
+    showToast('请填写项目标题和描述', 'error');
     return;
   }
 
@@ -353,11 +353,30 @@ function handleSave(e) {
     // Update existing
     const index = projects.findIndex(p => p.id === editingId);
     if (index >= 0) {
-      projects[index] = formData;
+      // 合并而非整体替换：后台表单只覆盖它能编辑的字段，
+      // 其余字段（tagline / metrics / mergedFrom / status / businessLine）
+      // 必须保留，否则编辑一次就会把卡片降级成缺字段的旧格式。
+      const prev = projects[index] || {};
+      projects[index] = Object.assign({}, prev, formData, {
+        // 三必填字段兜底：表单没提供就沿用原值，再没有就给安全默认值
+        tagline: prev.tagline || formData.description.slice(0, 24),
+        metrics: Array.isArray(prev.metrics) ? prev.metrics : [],
+        mergedFrom: Array.isArray(prev.mergedFrom) && prev.mergedFrom.length
+          ? prev.mergedFrom : [prev.id || formData.id],
+        status: prev.status || 'shipped',
+        businessLine: prev.businessLine || 'data'
+      });
     }
   } else {
-    // Add new
-    projects.push(formData);
+    // Add new：新项目必须写全必填字段，否则筛选器里点不到、卡片缺指标条
+    const id = formData.id;
+    projects.push(Object.assign({}, formData, {
+      businessLine: 'data',
+      tagline: formData.description.slice(0, 24),
+      metrics: [],
+      mergedFrom: [id],
+      status: 'shipped'
+    }));
   }
 
   saveLocalData();
@@ -390,6 +409,12 @@ function exportJSON() {
   // Load profile from original data and merge
   const buildAndDownload = (original) => {
     data.profile = (original && original.profile) || null;
+    // 保留其它顶层字段：businessLines / skillGroups / contact / videos
+    // 少了它们，导出的 projects.json 覆盖回站点后，业务线筛选器与
+    // 技能分组说明会直接失效（2026-12-09 修复）。
+    ['businessLines', 'skillGroups', 'contact', 'videos'].forEach((k) => {
+      if (original && original[k] !== undefined) data[k] = original[k];
+    });
     const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
