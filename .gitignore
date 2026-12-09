@@ -1,0 +1,34 @@
+# 站点构建产物排除规则
+*.bak
+*.bak-*
+*.bak-pm
+*.orig
+*.rej
+*.tmp
+*~
+
+# 本地备份目录
+backup/
+backups/
+.bak/
+
+# 依赖与构建缓存
+node_modules/
+package-lock.json
+package.json
+
+# Python
+__pycache__/
+*.pyc
+
+# 本地环境与代理配置（含凭据，不应进仓库）
+.env
+.env.local
+https.proxy
+cookies.txt
+
+# 编辑器
+.vscode/
+.idea/
+*.swp
+.DS_Store
