@@ -121,52 +121,240 @@ function applyData(data) {
 
 let _profileRendered = false;
 function renderProfile(profile) {
-  document.getElementById('hero-name').textContent = profile.name;
-  document.getElementById('hero-location').innerHTML = `
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
-    ${profile.location}
-  `;
-  document.getElementById('hero-summary').textContent = profile.summary;
-  document.title = `${profile.name} | 简历`;
-
-  // 副标题直接呈现：逐字打字会延迟关键信息的可读性，
-  // 该角色已由终端档案（.hero-terminal）承担。
+  const nameEl = document.getElementById('hero-name');
+  const locEl = document.getElementById('hero-location');
+  const sumEl = document.getElementById('hero-summary');
   const sub = document.getElementById('hero-title');
+
+  if (nameEl) nameEl.textContent = profile.name || '';
+  if (locEl) locEl.innerHTML = `<svg class="icon-loc" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 1 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>${esc(profile.location || '')}`;
   if (sub && !sub.textContent) sub.textContent = profile.title || '';
+  document.title = `${profile.name || ''} | 简历`;
+
+  if (!sumEl) return;
+
+  // 折叠态正文
+  sumEl.textContent = profile.summary || '';
+  sumEl.classList.remove('is-expanded');
+
+  // 清理上一次渲染残留（重复 applyData 时避免叠加）
+  const oldToggle = document.getElementById('summary-toggle');
+  if (oldToggle && oldToggle.parentNode) oldToggle.parentNode.removeChild(oldToggle);
+  const oldDetail = document.getElementById('hero-detail');
+  if (oldDetail && oldDetail.parentNode) oldDetail.parentNode.removeChild(oldDetail);
+
+  const detail = Array.isArray(profile.detail) ? profile.detail.filter((d) => d && d.text) : [];
+  // 无 detail 或为空：不渲染展开按钮，保持向后兼容
+  if (!detail.length) return;
+
+  // 动态统计：段数 + 累计字数
+  const segCount = detail.length;
+  const charCount = detail.reduce((n, d) => n + String(d.text).replace(/\s+/g, '').length, 0);
+
+  // 构建展开按钮
+  const toggle = document.createElement('button');
+  toggle.type = 'button';
+  toggle.className = 'summary-toggle';
+  toggle.id = 'summary-toggle';
+  toggle.setAttribute('aria-expanded', 'false');
+  toggle.setAttribute('aria-controls', 'hero-detail');
+  toggle.innerHTML = `
+    <span class="summary-toggle-text">展开完整履历</span>
+    <span class="summary-toggle-hint">${segCount} 段 · ${charCount} 字</span>
+    <span class="summary-toggle-caret" aria-hidden="true">▾</span>
+  `;
+
+  // 构建展开区
+  const detailBox = document.createElement('div');
+  detailBox.className = 'hero-detail';
+  detailBox.id = 'hero-detail';
+  detailBox.hidden = true;
+  detailBox.innerHTML = detail.map((d, i) => `
+    <div class="hero-detail-item" style="animation-delay: ${(i * 0.06).toFixed(2)}s">
+      <h3 class="hero-detail-title">${esc(d.title || '')}</h3>
+      <p class="hero-detail-text">${esc(d.text || '')}</p>
+    </div>
+  `).join('');
+
+  // 插入位置：summary 之后、.hero-actions 之前
+  const actions = document.querySelector('.hero .hero-actions');
+  const anchor = actions || sumEl.nextSibling;
+  const parent = sumEl.parentNode;
+  parent.insertBefore(toggle, anchor);
+  parent.insertBefore(detailBox, anchor);
+
+  // 绑定切换
+  toggle.addEventListener('click', () => toggleHeroDetail());
+
+  // 恢复上次展开状态（sessionStorage 读取包 try/catch）
+  let expanded = false;
+  try {
+    expanded = sessionStorage.getItem('resume-hero-expanded') === '1';
+  } catch (err) {
+    expanded = false;
+  }
+  if (expanded) setHeroExpanded(true, false);
 }
 
+// ============================================================
+// 新增：折叠控制函数
+// ============================================================
 function renderSkills(skills) {
   const grid = document.getElementById('skills-grid');
   if (!grid) return;
 
-  // 按类别分组呈现：混杂的标签云看不出技术栈结构，
-  // 分组后每个方向的覆盖度一目了然，组标题已表达分类，标签内不再重复徽章
+  // 1. 按 category 分组（保持首次出现顺序）
   const groups = [];
   const index = new Map();
   (skills || []).forEach((s) => {
     const c = s.category || '其它';
-    if (!index.has(c)) {
-      index.set(c, groups.length);
-      groups.push({ name: c, items: [] });
-    }
+    if (!index.has(c)) { index.set(c, groups.length); groups.push({ name: c, items: [] }); }
     groups[index.get(c)].items.push(s.name);
   });
 
-  grid.innerHTML = groups.map((g, gi) => `
-    <div class="skill-group sg-${gi % 6}" style="animation: fade-up 0.55s ${0.1 + gi * 0.06}s var(--ease-out) both">
-      <div class="skill-group-head">
-        <span class="skill-group-name">${g.name}</span>
-        <span class="skill-group-count">${g.items.length}</span>
-      </div>
-      <div class="skill-group-tags">
-        ${g.items.map((n) => `<span class="skill-tag">${n}</span>`).join('')}
-      </div>
-    </div>
-  `).join('');
-}
+  // 2. 按标签数量降序排（数量相同保持原顺序，sort 稳定）
+  groups.sort((a, b) => b.items.length - a.items.length);
 
-/* 项目状态标记：shipped 已交付 / ongoing 进行中 / archived 归档（首页折叠） */
-/* HTML 转义：项目数据来自 JSON，统一转义防注入 */
+  // 3. 渲染结构
+  const PREVIEW_MAX = 4;
+  const groupsHtml = groups.map((g, gi) => {
+    const preview = g.items.slice(0, PREVIEW_MAX)
+      .map((n) => `<span class="skill-tag">${esc(n)}</span>`).join('');
+    const more = g.items.length > PREVIEW_MAX
+      ? `<span class="skill-tag skill-tag-more">+${g.items.length - PREVIEW_MAX}</span>` : '';
+    const tags = g.items.map((n) => `<span class="skill-tag">${esc(n)}</span>`).join('');
+    return `
+      <div class="skill-group sg-${gi % 6}" data-group="${esc(g.name)}">
+        <button type="button" class="skill-group-toggle" aria-expanded="false" aria-controls="skill-group-${gi}">
+          <span class="skill-group-name">${esc(g.name)}</span>
+          <span class="skill-group-count">${g.items.length}</span>
+          <span class="skill-group-preview">${preview}${more}</span>
+          <span class="skill-group-caret" aria-hidden="true">▾</span>
+        </button>
+        <div class="skill-group-body" id="skill-group-${gi}" hidden>
+          <div class="skill-group-tags">${tags}</div>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  grid.innerHTML = `
+    <div class="skills-panel">
+      <div class="skills-toolbar">
+        <input type="search" class="skill-search" id="skill-search" placeholder="搜索技能，如 Python / LangGraph" aria-label="搜索技能" autocomplete="off" />
+        <button type="button" class="skill-toggle-all" id="skill-toggle-all" aria-expanded="false">全部展开</button>
+        <span class="skill-search-hint" id="skill-search-hint" aria-live="polite"></span>
+      </div>
+      <div class="skills-groups" id="skills-groups">${groupsHtml}</div>
+    </div>
+  `;
+
+  // 4. 绑定事件（每次渲染重新绑定，避免重复调用时失效）
+  const panel = grid.querySelector('.skills-panel');
+  if (!panel) return;
+  const searchInput = panel.querySelector('#skill-search');
+  const toggleAllBtn = panel.querySelector('#skill-toggle-all');
+  const hintEl = panel.querySelector('#skill-search-hint');
+  const groupEls = Array.from(panel.querySelectorAll('.skill-group'));
+
+  // 展开/收起单个组
+  const setGroupOpen = (groupEl, open) => {
+    const btn = groupEl.querySelector('.skill-group-toggle');
+    const body = groupEl.querySelector('.skill-group-body');
+    if (!btn || !body) return;
+    btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    groupEl.classList.toggle('is-open', open);
+    if (open) body.removeAttribute('hidden');
+    else body.setAttribute('hidden', '');
+  };
+
+  // 收起所有组
+  const closeAll = () => groupEls.forEach((g) => setGroupOpen(g, false));
+
+  // 当前是否处于搜索过滤状态
+  let searching = false;
+
+  // 手风琴：点击组头
+  groupEls.forEach((groupEl) => {
+    const btn = groupEl.querySelector('.skill-group-toggle');
+    if (!btn) return;
+    btn.addEventListener('click', () => {
+      const isOpen = btn.getAttribute('aria-expanded') === 'true';
+      // 搜索状态下放开「同时只开一个」约束
+      if (!searching) closeAll();
+      setGroupOpen(groupEl, !isOpen);
+      syncToggleAllLabel();
+    });
+  });
+
+  // 全部展开/收起
+  const syncToggleAllLabel = () => {
+    const anyOpen = groupEls.some((g) => g.classList.contains('is-open'));
+    toggleAllBtn.textContent = anyOpen ? '全部收起' : '全部展开';
+    toggleAllBtn.setAttribute('aria-expanded', anyOpen ? 'true' : 'false');
+  };
+
+  toggleAllBtn.addEventListener('click', () => {
+    const anyOpen = groupEls.some((g) => g.classList.contains('is-open'));
+    const next = !anyOpen;
+    groupEls.forEach((g) => setGroupOpen(g, next));
+    syncToggleAllLabel();
+  });
+
+  // 全局搜索过滤（方案 A：一个搜索框控制全部）
+  const applyFilter = () => {
+    const raw = (searchInput.value || '').trim().toLowerCase();
+    const keywords = raw.split(/\s+/).filter(Boolean);
+    searching = keywords.length > 0;
+
+    let hitCount = 0;
+
+    groupEls.forEach((groupEl) => {
+      const tags = Array.from(groupEl.querySelectorAll('.skill-group-tags .skill-tag'));
+      let groupHits = 0;
+
+      tags.forEach((tag) => {
+        const text = (tag.textContent || '').toLowerCase();
+        // 多关键词 AND 匹配
+        const hit = keywords.length === 0 || keywords.every((k) => text.includes(k));
+        tag.classList.toggle('is-hit', keywords.length > 0 && hit);
+        tag.style.display = hit ? '' : 'none';
+        if (hit && keywords.length > 0) groupHits++;
+      });
+
+      if (keywords.length === 0) {
+        // 清空搜索：恢复全部
+        groupEl.classList.remove('is-hidden');
+        setGroupOpen(groupEl, false);
+      } else {
+        const visible = groupHits > 0;
+        groupEl.classList.toggle('is-hidden', !visible);
+        // 搜索时自动展开有命中的组
+        if (visible) setGroupOpen(groupEl, true);
+        hitCount += groupHits;
+      }
+    });
+
+    // 提示文案
+    if (keywords.length === 0) {
+      hintEl.textContent = '';
+      hintEl.classList.remove('is-empty');
+    } else if (hitCount > 0) {
+      hintEl.textContent = `找到 ${hitCount} 个技能`;
+      hintEl.classList.remove('is-empty');
+    } else {
+      hintEl.textContent = '未找到';
+      hintEl.classList.add('is-empty');
+    }
+
+    syncToggleAllLabel();
+  };
+
+  searchInput.addEventListener('input', applyFilter);
+
+  // 初始状态：全部收起
+  syncToggleAllLabel();
+}
 function esc(s) {
   return String(s == null ? '' : s)
     .replace(/&/g, '&amp;')
@@ -268,6 +456,8 @@ function projectCardHtml(proj, index) {
   const lineName = BUSINESS_LINE_NAMES[proj.businessLine] || proj.category || '';
   const metrics = Array.isArray(proj.metrics) ? proj.metrics.slice(0, 3) : [];
   const techs = (proj.techStack || []).slice(0, 5);
+  const allTechs = proj.techStack || [];
+  const detailId = `card-detail-${proj.id}`;
   return `
     <a class="project-card-link" href="project.html?id=${encodeURIComponent(proj.id)}" data-project-id="${esc(proj.id)}">
       <div class="project-card animate-in" data-tilt style="animation-delay: ${index * 0.08}s">
@@ -293,13 +483,37 @@ function projectCardHtml(proj, index) {
         ` : ''}
         <div class="card-tech">
           ${techs.map((tech) => `<span class="tech-badge">${esc(tech)}</span>`).join('')}
-          ${(proj.techStack || []).length > 5 ? `<span class="tech-badge tech-more">+${(proj.techStack || []).length - 5}</span>` : ''}
+          ${allTechs.length > 5 ? `<span class="tech-badge tech-more">+${allTechs.length - 5}</span>` : ''}
         </div>
-        <div class="card-more">查看详情 →</div>
+
+        <!-- ★ 新增：就地展开区（用 span role=button 规避 <a> 内嵌 button 的非法结构） -->
+        <span class="card-expand" role="button" tabindex="0" aria-expanded="false" aria-controls="${detailId}" data-expand-btn>
+          <span class="card-expand-text">展开详情</span>
+          <span class="card-expand-caret">▾</span>
+        </span>
+        <div class="card-detail" id="${detailId}">
+          <div class="card-detail-inner">
+            <p class="card-detail-desc">${esc(proj.description)}</p>
+            ${proj.highlights && proj.highlights.length > 3 ? `
+            <ul class="card-detail-highlights">
+              ${proj.highlights.slice(3).map((h) => `<li>${esc(h)}</li>`).join('')}
+            </ul>` : ''}
+            ${allTechs.length > 5 ? `
+            <div class="card-detail-tech">
+              <span class="card-detail-label">完整技术栈</span>
+              ${allTechs.map((t) => `<span class="tech-badge">${esc(t)}</span>`).join('')}
+            </div>` : ''}
+            <a class="card-detail-link" href="project.html?id=${encodeURIComponent(proj.id)}">查看完整案例 →</a>
+          </div>
+        </div>
       </div>
     </a>`;
 }
 
+// ===== 新增 bindCardExpand 函数（事件委托，只绑一次） =====
+// 说明：在 #projects-grid 上做一次事件委托，筛选重绘后无需重新绑定。
+// 展开/折叠通过 .is-open class 控制 max-height 过渡；同时切换 aria-expanded、文字、caret 旋转。
+// 展开时给卡片加 .is-expanded，供 studio.js 跳过 tilt（避免 3D 变换导致展开内容错位）。
 function renderProjects(projects) {
   const grid = document.getElementById('projects-grid');
   if (!grid) return;
@@ -354,30 +568,280 @@ function renderVideos(videos) {
   const grid = document.getElementById('videos-grid');
   if (!grid) return;
 
-  if (!videos || videos.length === 0) {
-    grid.innerHTML = '<div class="empty-state"><div class="empty-icon">🎬</div><p>暂无视频作品，敬请期待</p></div>';
-    return;
+  const list = Array.isArray(videos) ? videos : [];
+
+  // 生成卡片 HTML（data-video-id 用索引，供展开逻辑回查源数据）
+  const cardsHtml = list.map((v, index) => {
+    const vid = `vid-${String(index + 1).padStart(3, '0')}`;
+    const title = esc(v.title || '');
+    const desc = esc(v.desc || '');
+    const poster = esc(v.poster || '');
+    const duration = esc(v.duration || '');
+    const tags = (v.tags || []).map((t) => `<span class="tech-badge">${esc(t)}</span>`).join('');
+    return `
+      <figure class="video-card animate-in" data-video-id="${vid}" style="animation-delay: ${index * 0.08}s">
+        <button type="button" class="video-poster-btn" aria-expanded="false" aria-controls="video-player-${vid}">
+          <img class="video-poster" src="${poster}" alt="${title}" loading="lazy" />
+          ${duration ? `<span class="video-duration">${duration}</span>` : ''}
+          <span class="video-play-icon" aria-hidden="true">▶</span>
+        </button>
+        <figcaption class="video-info">
+          <h3 class="video-title">${title}</h3>
+          <p class="video-desc">${desc}</p>
+          <div class="video-tags">${tags}</div>
+        </figcaption>
+      </figure>
+    `;
+  }).join('');
+
+  grid.innerHTML = `
+    <div class="videos-panel">
+      <div class="videos-track" id="videos-track">
+        ${cardsHtml}
+      </div>
+      <div class="videos-controls">
+        <button type="button" class="video-scroll-btn video-scroll-prev" aria-label="上一组">‹</button>
+        <span class="videos-count">${list.length} 个作品</span>
+        <button type="button" class="video-scroll-btn video-scroll-next" aria-label="下一组">›</button>
+      </div>
+      <div class="video-player-layer" id="video-player-layer" hidden></div>
+    </div>
+  `;
+
+  // 绑定交互（每次渲染重新绑定，避免旧监听残留）
+  initVideosPanel(list);
+}
+
+// ===== 新增：视频面板交互初始化（展开/关闭/滚动） =====
+function setHeroExpanded(expanded, persist) {
+  const sumEl = document.getElementById('hero-summary');
+  const toggle = document.getElementById('summary-toggle');
+  const detailBox = document.getElementById('hero-detail');
+  if (!sumEl || !toggle || !detailBox) return;
+
+  const textEl = toggle.querySelector('.summary-toggle-text');
+  const caretEl = toggle.querySelector('.summary-toggle-caret');
+
+  toggle.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+  if (textEl) textEl.textContent = expanded ? '收起履历' : '展开完整履历';
+  if (caretEl) caretEl.style.transform = expanded ? 'rotate(180deg)' : 'rotate(0deg)';
+
+  sumEl.classList.toggle('is-expanded', expanded);
+  detailBox.hidden = !expanded;
+
+  if (expanded) {
+    // 重新触发淡入动画
+    const items = detailBox.querySelectorAll('.hero-detail-item');
+    items.forEach((el) => {
+      el.classList.remove('animate-in');
+      // 强制回流以重启动画
+      void el.offsetWidth;
+      el.classList.add('animate-in');
+    });
   }
 
-  grid.innerHTML = videos.map((v, index) => `
-    <figure class="video-card animate-in" style="animation-delay: ${index * 0.08}s">
-      <div class="video-wrap">
-        <video controls preload="none" poster="${v.poster}" playsinline>
-          <source src="${v.src}" type="video/mp4">
-          你的浏览器不支持 video 标签。
-        </video>
-        <span class="video-duration">${v.duration || ''}</span>
-      </div>
-      <figcaption class="video-info">
-        <h3 class="video-title">${v.title}</h3>
-        <p class="video-desc">${v.desc || ''}</p>
-        <div class="video-tags">
-          ${(v.tags || []).map((t) => `<span class="tech-badge">${t}</span>`).join('')}
-        </div>
-      </figcaption>
-    </figure>
-  `).join('');
+  if (persist !== false) {
+    try {
+      sessionStorage.setItem('resume-hero-expanded', expanded ? '1' : '0');
+    } catch (err) {
+      /* 隐私模式忽略 */
+    }
+  }
 }
+
+// ============================================================
+// 新增：切换函数（供按钮点击调用）
+// ============================================================
+
+function toggleHeroDetail() {
+  const toggle = document.getElementById('summary-toggle');
+  if (!toggle) return;
+  const expanded = toggle.getAttribute('aria-expanded') === 'true';
+  setHeroExpanded(!expanded, true);
+}
+
+// ============================================================
+// applyData 说明：
+// 无需改动。renderProfile(data.profile) 的调用签名不变，
+// 折叠逻辑全部封装在 renderProfile 内部（含按钮/展开区动态插入）。
+// 若原 applyData 里 renderProfile 调用被包在 safe() 中，保持原样即可。
+// ============================================================
+
+function initVideosPanel(videos) {
+  const panel = document.querySelector('#videos-grid .videos-panel');
+  if (!panel) return;
+  const track = panel.querySelector('#videos-track');
+  const layer = panel.querySelector('#video-player-layer');
+  const prevBtn = panel.querySelector('.video-scroll-prev');
+  const nextBtn = panel.querySelector('.video-scroll-next');
+  if (!track || !layer) return;
+
+  // 记录当前展开的卡片，保证一次只展开一个
+  let activeCard = null;
+
+  // ---- 关闭播放器：pause + 清空 innerHTML 真正释放资源 ----
+  function closePlayer() {
+    const video = layer.querySelector('video');
+    if (video) {
+      try { video.pause(); } catch (err) { /* 忽略 */ }
+      video.removeAttribute('src');
+      video.load();
+    }
+    layer.innerHTML = '';
+    layer.hidden = true;
+    layer.classList.remove('is-open');
+    if (activeCard) {
+      const btn = activeCard.querySelector('.video-poster-btn');
+      if (btn) btn.setAttribute('aria-expanded', 'false');
+      activeCard.classList.remove('is-active');
+      activeCard = null;
+    }
+  }
+
+  // ---- 展开播放器：在 layer 内插入 <video> ----
+  function openPlayer(card) {
+    const vid = card.getAttribute('data-video-id');
+    const index = parseInt(vid.replace('vid-', ''), 10) - 1;
+    const data = videos[index];
+    if (!data) return;
+
+    // 若已展开同一张卡则收起
+    if (activeCard === card) { closePlayer(); return; }
+    // 先关闭旧的
+    closePlayer();
+
+    const title = esc(data.title || '');
+    const src = esc(data.src || '');
+    const poster = esc(data.poster || '');
+
+    layer.innerHTML = `
+      <div class="video-player-inner" id="video-player-${vid}">
+        <div class="video-player-head">
+          <h3 class="video-player-title">${title}</h3>
+          <button type="button" class="video-player-close" aria-label="关闭播放器">×</button>
+        </div>
+        <video class="video-player-el" controls autoplay playsinline poster="${poster}">
+          <source src="${src}" type="video/mp4">你的浏览器不支持 video 标签。
+        </video>
+      </div>
+    `;
+    layer.hidden = false;
+    // 下一帧加 class 触发过渡动画
+    requestAnimationFrame(() => layer.classList.add('is-open'));
+
+    const btn = card.querySelector('.video-poster-btn');
+    if (btn) btn.setAttribute('aria-expanded', 'true');
+    card.classList.add('is-active');
+    activeCard = card;
+
+    // 关闭按钮
+    const closeBtn = layer.querySelector('.video-player-close');
+    if (closeBtn) closeBtn.addEventListener('click', closePlayer);
+
+    // 点击背景空白处关闭（仅点击 layer 本身，不冒泡到 inner）
+    layer.addEventListener('click', (e) => {
+      if (e.target === layer) closePlayer();
+    });
+
+    // 展开后滚动到播放层可见
+    layer.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  // ---- 卡片点击 ----
+  track.querySelectorAll('.video-card').forEach((card) => {
+    const btn = card.querySelector('.video-poster-btn');
+    if (!btn) return;
+    btn.addEventListener('click', () => openPlayer(card));
+  });
+
+  // ---- Esc 关闭 ----
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && activeCard) closePlayer();
+  });
+
+  // ---- 横向滚动控制 ----
+  function getStep() {
+    const card = track.querySelector('.video-card');
+    if (!card) return 300;
+    const cardW = card.getBoundingClientRect().width;
+    const gap = parseFloat(getComputedStyle(track).columnGap || getComputedStyle(track).gap || '0') || 0;
+    // 一屏可见数量（至少 1）
+    const visible = Math.max(1, Math.floor(track.clientWidth / (cardW + gap)));
+    return (cardW + gap) * visible;
+  }
+
+  function updateScrollButtons() {
+    if (!prevBtn || !nextBtn) return;
+    const maxScroll = track.scrollWidth - track.clientWidth;
+    const atStart = track.scrollLeft <= 2;
+    const atEnd = track.scrollLeft >= maxScroll - 2;
+    prevBtn.disabled = atStart;
+    nextBtn.disabled = atEnd;
+    prevBtn.classList.toggle('is-disabled', atStart);
+    nextBtn.classList.toggle('is-disabled', atEnd);
+  }
+
+  if (prevBtn) prevBtn.addEventListener('click', () => {
+    track.scrollBy({ left: -getStep(), behavior: 'smooth' });
+  });
+  if (nextBtn) nextBtn.addEventListener('click', () => {
+    track.scrollBy({ left: getStep(), behavior: 'smooth' });
+  });
+
+  track.addEventListener('scroll', updateScrollButtons, { passive: true });
+  window.addEventListener('resize', updateScrollButtons);
+  // 初始状态
+  updateScrollButtons();
+}
+
+function bindCardExpand(root) {
+  if (!root || root._expandBound) return;
+  root._expandBound = true;
+
+  const toggle = (btn) => {
+    const card = btn.closest('.project-card');
+    const detail = card && card.querySelector('.card-detail');
+    if (!card || !detail) return;
+    const open = !detail.classList.contains('is-open');
+    detail.classList.toggle('is-open', open);
+    card.classList.toggle('is-expanded', open);
+    btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    const textEl = btn.querySelector('.card-expand-text');
+    if (textEl) textEl.textContent = open ? '收起详情' : '展开详情';
+    // 展开后重新派发 dataready，让 studio.js 的分层/高光重新初始化
+    if (open) {
+      document.dispatchEvent(new CustomEvent('resume:dataready', { detail: window.__resumeData || null }));
+    }
+  };
+
+  // 点击：命中展开触发器则切换并阻止冒泡（避免触发整卡 <a> 跳转）
+  root.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-expand-btn]');
+    if (!btn || !root.contains(btn)) return;
+    e.preventDefault();
+    e.stopPropagation();
+    toggle(btn);
+  });
+
+  // 键盘：Enter / Space 触发（span role=button 需手动处理）
+  root.addEventListener('keydown', (e) => {
+    const btn = e.target.closest('[data-expand-btn]');
+    if (!btn || !root.contains(btn)) return;
+    if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') {
+      e.preventDefault();
+      e.stopPropagation();
+      toggle(btn);
+    }
+  });
+}
+
+// ===== renderProjects 里新增一行调用 =====
+// 位置：在 renderProjects 函数体末尾、设置完 grid.innerHTML 之后（归档折叠区 _archiveBound 逻辑之后），
+// 追加下面这一行（不要改动筛选器与归档逻辑的任何一行）：
+//
+//   bindCardExpand(grid);
+//
+// 其中 grid 为 renderProjects 内已有的 `document.getElementById('projects-grid')` 引用变量名（按原文件实际变量名替换）。
 
 /* ================================================
    动效函数
