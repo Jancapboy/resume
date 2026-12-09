@@ -3073,3 +3073,29 @@ body {
     font-size: 13px;
   }
 }
+
+
+/* ============================================================
+   技能分组说明（折叠展开后的一句话概括）
+   ============================================================ */
+.skill-group-desc {
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--text-secondary);
+  padding: 10px 14px;
+  margin: 0 0 12px;
+  border-left: 2px solid transparent;
+  border-image: var(--grad-main) 1;
+  background: rgba(255, 255, 255, 0.03);
+  border-radius: 0 8px 8px 0;
+}
+.skill-group-desc + .skill-group-tags {
+  margin-top: 0;
+}
+
+@media (max-width: 640px) {
+  .skill-group-desc {
+    font-size: 12.5px;
+    padding: 8px 11px;
+  }
+}
