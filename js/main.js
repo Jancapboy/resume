@@ -200,160 +200,166 @@ function renderProfile(profile) {
 // 新增：折叠控制函数
 // ============================================================
 function renderSkills(skills) {
-  const grid = document.getElementById('skills-grid');
-  if (!grid) return;
+  const wrap = document.getElementById('skills-grid');
+  if (!wrap) return;
+  if (!Array.isArray(skills) || !skills.length) {
+    wrap.innerHTML = '<p class="empty-hint">暂无技能数据</p>';
+    return;
+  }
 
-  // 1. 按 category 分组（保持首次出现顺序）
-  const groups = [];
-  const index = new Map();
-  (skills || []).forEach((s) => {
-    const c = s.category || '其它';
-    if (!index.has(c)) { index.set(c, groups.length); groups.push({ name: c, items: [] }); }
-    groups[index.get(c)].items.push(s.name);
+  // 读取分组说明（读不到则降级为空，不影响渲染）
+  const skillGroups = (window.__resumeData && Array.isArray(window.__resumeData.skillGroups))
+    ? window.__resumeData.skillGroups
+    : [];
+  const descMap = new Map();
+  skillGroups.forEach(sg => {
+    if (sg && typeof sg.name === 'string' && typeof sg.desc === 'string' && sg.desc.trim()) {
+      descMap.set(sg.name, sg.desc.trim());
+    }
   });
 
-  // 2. 按标签数量降序排（数量相同保持原顺序，sort 稳定）
-  groups.sort((a, b) => b.items.length - a.items.length);
+  // 按 category 分组（保持原有逻辑）
+  const groups = new Map();
+  skills.forEach(s => {
+    const cat = (s && s.category) ? s.category : '其他';
+    if (!groups.has(cat)) groups.set(cat, []);
+    groups.get(cat).push(s);
+  });
 
-  // 3. 渲染结构
-  const PREVIEW_MAX = 4;
-  const groupsHtml = groups.map((g, gi) => {
-    const preview = g.items.slice(0, PREVIEW_MAX)
-      .map((n) => `<span class="skill-tag">${esc(n)}</span>`).join('');
-    const more = g.items.length > PREVIEW_MAX
-      ? `<span class="skill-tag skill-tag-more">+${g.items.length - PREVIEW_MAX}</span>` : '';
-    const tags = g.items.map((n) => `<span class="skill-tag">${esc(n)}</span>`).join('');
-    return `
-      <div class="skill-group sg-${gi % 6}" data-group="${esc(g.name)}">
+  let gi = 0;
+  let html = '';
+  groups.forEach((items, name) => {
+    const desc = descMap.get(name) || '';
+    const previewTags = items.slice(0, 4).map(s =>
+      `<span class="skill-preview-tag">${esc(s.name)}</span>`
+    ).join('');
+    const moreCount = items.length > 4 ? `<span class="skill-preview-more">+${items.length - 4}</span>` : '';
+    const allTags = items.map(s =>
+      `<span class="skill-tag" data-skill="${esc(s.name)}">${esc(s.name)}</span>`
+    ).join('');
+
+    html += `
+      <div class="skill-group sg-${gi % 6}" data-group-name="${esc(name)}">
         <button type="button" class="skill-group-toggle" aria-expanded="false" aria-controls="skill-group-${gi}">
-          <span class="skill-group-name">${esc(g.name)}</span>
-          <span class="skill-group-count">${g.items.length}</span>
-          <span class="skill-group-preview">${preview}${more}</span>
-          <span class="skill-group-caret" aria-hidden="true">▾</span>
+          <span class="skill-group-name">${esc(name)}</span>
+          <span class="skill-group-count">${items.length}</span>
+          <span class="skill-group-preview">${previewTags}${moreCount}</span>
+          <span class="skill-group-caret">▾</span>
         </button>
         <div class="skill-group-body" id="skill-group-${gi}" hidden>
-          <div class="skill-group-tags">${tags}</div>
+          ${desc ? `<p class="skill-group-desc">${esc(desc)}</p>` : ''}
+          <div class="skill-group-tags">${allTags}</div>
         </div>
       </div>
     `;
-  }).join('');
+    gi++;
+  });
 
-  grid.innerHTML = `
+  // 工具栏：搜索框 + 全部展开/收起 + 命中提示
+  wrap.innerHTML = `
     <div class="skills-panel">
       <div class="skills-toolbar">
         <input type="search" class="skill-search" id="skill-search" placeholder="搜索技能，如 Python / LangGraph" aria-label="搜索技能" autocomplete="off" />
         <button type="button" class="skill-toggle-all" id="skill-toggle-all" aria-expanded="false">全部展开</button>
         <span class="skill-search-hint" id="skill-search-hint" aria-live="polite"></span>
       </div>
-      <div class="skills-groups" id="skills-groups">${groupsHtml}</div>
+      <div class="skills-groups">${html}</div>
     </div>
   `;
 
-  // 4. 绑定事件（每次渲染重新绑定，避免重复调用时失效）
-  const panel = grid.querySelector('.skills-panel');
+  const panel = wrap.querySelector('.skills-panel');
   if (!panel) return;
   const searchInput = panel.querySelector('#skill-search');
   const toggleAllBtn = panel.querySelector('#skill-toggle-all');
   const hintEl = panel.querySelector('#skill-search-hint');
   const groupEls = Array.from(panel.querySelectorAll('.skill-group'));
 
-  // 展开/收起单个组
+  // 展开/收起单组（手风琴：同一时间只开一个）
   const setGroupOpen = (groupEl, open) => {
+    if (!groupEl) return;
     const btn = groupEl.querySelector('.skill-group-toggle');
     const body = groupEl.querySelector('.skill-group-body');
     if (!btn || !body) return;
-    btn.setAttribute('aria-expanded', open ? 'true' : 'false');
     groupEl.classList.toggle('is-open', open);
-    if (open) body.removeAttribute('hidden');
-    else body.setAttribute('hidden', '');
+    btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    body.hidden = !open;
   };
 
-  // 收起所有组
-  const closeAll = () => groupEls.forEach((g) => setGroupOpen(g, false));
-
-  // 当前是否处于搜索过滤状态
-  let searching = false;
-
-  // 手风琴：点击组头
-  groupEls.forEach((groupEl) => {
-    const btn = groupEl.querySelector('.skill-group-toggle');
-    if (!btn) return;
-    btn.addEventListener('click', () => {
-      const isOpen = btn.getAttribute('aria-expanded') === 'true';
-      // 搜索状态下放开「同时只开一个」约束
-      if (!searching) closeAll();
-      setGroupOpen(groupEl, !isOpen);
-      syncToggleAllLabel();
-    });
-  });
-
-  // 全部展开/收起
-  const syncToggleAllLabel = () => {
+  // 全部展开/收起按钮文案同步
+  const syncToggleAll = () => {
+    if (!toggleAllBtn) return;
     const anyOpen = groupEls.some((g) => g.classList.contains('is-open'));
     toggleAllBtn.textContent = anyOpen ? '全部收起' : '全部展开';
     toggleAllBtn.setAttribute('aria-expanded', anyOpen ? 'true' : 'false');
   };
 
-  toggleAllBtn.addEventListener('click', () => {
-    const anyOpen = groupEls.some((g) => g.classList.contains('is-open'));
-    const next = !anyOpen;
-    groupEls.forEach((g) => setGroupOpen(g, next));
-    syncToggleAllLabel();
+  // 点击分组头：手风琴联动
+  groupEls.forEach((groupEl) => {
+    const btn = groupEl.querySelector('.skill-group-toggle');
+    if (!btn) return;
+    btn.addEventListener('click', () => {
+      const willOpen = !groupEl.classList.contains('is-open');
+      // 搜索状态下允许多组同时展开；正常状态下只开一个
+      const searching = !!(searchInput && searchInput.value.trim());
+      if (willOpen && !searching) {
+        groupEls.forEach((g) => { if (g !== groupEl) setGroupOpen(g, false); });
+      }
+      setGroupOpen(groupEl, willOpen);
+      syncToggleAll();
+    });
   });
 
-  // 全局搜索过滤（方案 A：一个搜索框控制全部）
-  const applyFilter = () => {
-    const raw = (searchInput.value || '').trim().toLowerCase();
-    const keywords = raw.split(/\s+/).filter(Boolean);
-    searching = keywords.length > 0;
+  // 全部展开 / 全部收起
+  if (toggleAllBtn) {
+    toggleAllBtn.addEventListener('click', () => {
+      const anyOpen = groupEls.some((g) => g.classList.contains('is-open'));
+      groupEls.forEach((g) => {
+        if (g.classList.contains('is-hidden')) return;
+        setGroupOpen(g, !anyOpen);
+      });
+      syncToggleAll();
+    });
+  }
 
-    let hitCount = 0;
+  // 搜索过滤：多关键词空格分隔，AND 关系，全部转小写
+  if (searchInput) {
+    searchInput.addEventListener('input', () => {
+      const raw = (searchInput.value || '').trim().toLowerCase();
+      const keywords = raw ? raw.split(/\s+/).filter(Boolean) : [];
+      let hitCount = 0;
 
-    groupEls.forEach((groupEl) => {
-      const tags = Array.from(groupEl.querySelectorAll('.skill-group-tags .skill-tag'));
-      let groupHits = 0;
+      groupEls.forEach((groupEl) => {
+        const tags = Array.from(groupEl.querySelectorAll('.skill-group-tags .skill-tag'));
+        let groupHits = 0;
+        tags.forEach((tag) => {
+          const text = (tag.textContent || '').toLowerCase();
+          const hit = keywords.length === 0 || keywords.every((k) => text.includes(k));
+          tag.classList.toggle('is-hit', keywords.length > 0 && hit);
+          tag.style.display = hit ? '' : 'none';
+          if (hit && keywords.length > 0) groupHits++;
+        });
 
-      tags.forEach((tag) => {
-        const text = (tag.textContent || '').toLowerCase();
-        // 多关键词 AND 匹配
-        const hit = keywords.length === 0 || keywords.every((k) => text.includes(k));
-        tag.classList.toggle('is-hit', keywords.length > 0 && hit);
-        tag.style.display = hit ? '' : 'none';
-        if (hit && keywords.length > 0) groupHits++;
+        if (keywords.length === 0) {
+          groupEl.classList.remove('is-hidden');
+          setGroupOpen(groupEl, false);
+        } else {
+          const visible = groupHits > 0;
+          groupEl.classList.toggle('is-hidden', !visible);
+          // 搜索时自动展开有命中的组，否则搜到了却看不到
+          if (visible) setGroupOpen(groupEl, true);
+          hitCount += groupHits;
+        }
       });
 
-      if (keywords.length === 0) {
-        // 清空搜索：恢复全部
-        groupEl.classList.remove('is-hidden');
-        setGroupOpen(groupEl, false);
-      } else {
-        const visible = groupHits > 0;
-        groupEl.classList.toggle('is-hidden', !visible);
-        // 搜索时自动展开有命中的组
-        if (visible) setGroupOpen(groupEl, true);
-        hitCount += groupHits;
+      if (hintEl) {
+        hintEl.textContent = keywords.length === 0 ? ''
+          : (hitCount > 0 ? `找到 ${hitCount} 个技能` : '未找到匹配的技能');
       }
+      syncToggleAll();
     });
+  }
 
-    // 提示文案
-    if (keywords.length === 0) {
-      hintEl.textContent = '';
-      hintEl.classList.remove('is-empty');
-    } else if (hitCount > 0) {
-      hintEl.textContent = `找到 ${hitCount} 个技能`;
-      hintEl.classList.remove('is-empty');
-    } else {
-      hintEl.textContent = '未找到';
-      hintEl.classList.add('is-empty');
-    }
-
-    syncToggleAllLabel();
-  };
-
-  searchInput.addEventListener('input', applyFilter);
-
-  // 初始状态：全部收起
-  syncToggleAllLabel();
+  syncToggleAll();
 }
 function esc(s) {
   return String(s == null ? '' : s)
@@ -503,15 +509,13 @@ function projectCardHtml(proj, index) {
               <span class="card-detail-label">完整技术栈</span>
               ${allTechs.map((t) => `<span class="tech-badge">${esc(t)}</span>`).join('')}
             </div>` : ''}
-            <a class="card-detail-link" href="project.html?id=${encodeURIComponent(proj.id)}">查看完整案例 →</a>
+            <span class="card-detail-link" role="link" tabindex="0" data-detail-link="project.html?id=${encodeURIComponent(proj.id)}">查看完整案例 →</span>
           </div>
         </div>
       </div>
     </a>`;
 }
 
-// ===== 新增 bindCardExpand 函数（事件委托，只绑一次） =====
-// 说明：在 #projects-grid 上做一次事件委托，筛选重绘后无需重新绑定。
 // 展开/折叠通过 .is-open class 控制 max-height 过渡；同时切换 aria-expanded、文字、caret 旋转。
 // 展开时给卡片加 .is-expanded，供 studio.js 跳过 tilt（避免 3D 变换导致展开内容错位）。
 function renderProjects(projects) {
@@ -558,6 +562,9 @@ function renderProjects(projects) {
   // 归档区每次重绘后需重新绑定（DOM 被整体替换）
   _archiveBound = false;
   bindArchiveToggle(archived.length);
+
+  // 卡片就地展开：事件委托，只在首次绑定（筛选重绘不影响）
+  bindCardExpand(grid);
 
   // studio.js 接管卡片高光与分层，筛选后需重新初始化
   document.dispatchEvent(new CustomEvent('resume:dataready', { detail: data }));
@@ -652,7 +659,6 @@ function setHeroExpanded(expanded, persist) {
 // ============================================================
 // 新增：切换函数（供按钮点击调用）
 // ============================================================
-
 function toggleHeroDetail() {
   const toggle = document.getElementById('summary-toggle');
   if (!toggle) return;
@@ -666,7 +672,6 @@ function toggleHeroDetail() {
 // 折叠逻辑全部封装在 renderProfile 内部（含按钮/展开区动态插入）。
 // 若原 applyData 里 renderProfile 调用被包在 safe() 中，保持原样即可。
 // ============================================================
-
 function initVideosPanel(videos) {
   const panel = document.querySelector('#videos-grid .videos-panel');
   if (!panel) return;
@@ -793,7 +798,6 @@ function initVideosPanel(videos) {
   // 初始状态
   updateScrollButtons();
 }
-
 function bindCardExpand(root) {
   if (!root || root._expandBound) return;
   root._expandBound = true;
@@ -816,6 +820,17 @@ function bindCardExpand(root) {
 
   // 点击：命中展开触发器则切换并阻止冒泡（避免触发整卡 <a> 跳转）
   root.addEventListener('click', (e) => {
+    // 详情页链接：展开区里的 <span> 承担跳转（不能是 <a>，会与外层 <a> 嵌套冲突）
+    const detailLink = e.target.closest('[data-detail-link]');
+    if (detailLink && root.contains(detailLink)) {
+      const href = detailLink.getAttribute('data-detail-link');
+      if (href) {
+        e.preventDefault();
+        e.stopPropagation();
+        window.location.href = href;
+      }
+      return;
+    }
     const btn = e.target.closest('[data-expand-btn]');
     if (!btn || !root.contains(btn)) return;
     e.preventDefault();
@@ -825,6 +840,18 @@ function bindCardExpand(root) {
 
   // 键盘：Enter / Space 触发（span role=button 需手动处理）
   root.addEventListener('keydown', (e) => {
+    const detailLink = e.target.closest('[data-detail-link]');
+    if (detailLink && root.contains(detailLink)) {
+      if (e.key === 'Enter') {
+        const href = detailLink.getAttribute('data-detail-link');
+        if (href) {
+          e.preventDefault();
+          e.stopPropagation();
+          window.location.href = href;
+        }
+      }
+      return;
+    }
     const btn = e.target.closest('[data-expand-btn]');
     if (!btn || !root.contains(btn)) return;
     if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') {
@@ -834,14 +861,6 @@ function bindCardExpand(root) {
     }
   });
 }
-
-// ===== renderProjects 里新增一行调用 =====
-// 位置：在 renderProjects 函数体末尾、设置完 grid.innerHTML 之后（归档折叠区 _archiveBound 逻辑之后），
-// 追加下面这一行（不要改动筛选器与归档逻辑的任何一行）：
-//
-//   bindCardExpand(grid);
-//
-// 其中 grid 为 renderProjects 内已有的 `document.getElementById('projects-grid')` 引用变量名（按原文件实际变量名替换）。
 
 /* ================================================
    动效函数
