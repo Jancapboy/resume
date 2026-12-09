@@ -166,29 +166,134 @@ function renderSkills(skills) {
 }
 
 /* 项目状态标记：shipped 已交付 / ongoing 进行中 / archived 归档（首页折叠） */
+/* HTML 转义：项目数据来自 JSON，统一转义防注入 */
+function esc(s) {
+  return String(s == null ? '' : s)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+/* 业务线兜底配置：数据里读不到 businessLines 时使用 */
+const DEFAULT_BUSINESS_LINES = [
+  { id: 'all', name: '全部' },
+  { id: 'data', name: '数据基础架构' },
+  { id: 'enterprise', name: '企业数字化与集成' },
+  { id: 'content', name: 'AI 内容生产' },
+  { id: 'agent', name: 'Agent 工程' },
+  { id: 'mfg', name: '智能制造' },
+  { id: 'delivery', name: '交付与运维' }
+];
+
+/* 业务线 id → 显示名，运行时由数据刷新 */
+let BUSINESS_LINE_NAMES = {};
+
+/* 当前选中的业务线 */
+let _activeLine = 'all';
+/* 全量项目缓存，供筛选使用 */
+let _allProjects = [];
+/* 归档折叠区是否已绑定，防止重复绑定 */
+let _archiveBound = false;
+
 const PROJECT_STATUS_BADGE = { shipped: '已交付', ongoing: '进行中' };
+
+/* 渲染业务线筛选器：插入到 #projects-grid 之前 */
+function renderLineFilter(grid, lines) {
+  let filterEl = document.getElementById('line-filter');
+  if (!filterEl) {
+    filterEl = document.createElement('div');
+    filterEl.className = 'line-filter';
+    filterEl.id = 'line-filter';
+    grid.parentElement.insertBefore(filterEl, grid);
+  }
+  filterEl.innerHTML = lines.map((line) => {
+    const active = line.id === _activeLine;
+    return `<button type="button" class="line-filter-btn${active ? ' active' : ''}" data-line="${esc(line.id)}" aria-pressed="${active ? 'true' : 'false'}">${esc(line.name)}</button>`;
+  }).join('');
+
+  filterEl.querySelectorAll('.line-filter-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const lineId = btn.getAttribute('data-line');
+      if (!lineId || lineId === _activeLine) return;
+      _activeLine = lineId;
+      filterEl.querySelectorAll('.line-filter-btn').forEach((b) => {
+        const on = b.getAttribute('data-line') === _activeLine;
+        b.classList.toggle('active', on);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+      renderProjects(_allProjects.length ? _allProjects : []);
+    });
+  });
+}
+
+/* 归档折叠区 HTML */
+function buildArchiveHtml(archived) {
+  if (!archived.length) return '';
+  return `
+    <div class="archive-block">
+      <button type="button" class="archive-toggle" id="archive-toggle" aria-expanded="false">
+        历史项目 ${archived.length} 个<span class="archive-caret">▾</span>
+      </button>
+      <div class="archive-list" id="archive-list" hidden>
+        ${archived.map((p) => `
+          <a class="archive-item" href="project.html?id=${encodeURIComponent(p.id)}">
+            <span class="archive-title">${esc(p.title)}</span>
+            <span class="archive-cat">${esc(p.category)}</span>
+          </a>`).join('')}
+      </div>
+    </div>`;
+}
+
+/* 绑定归档折叠交互 */
+function bindArchiveToggle(count) {
+  if (_archiveBound) return;
+  const toggle = document.getElementById('archive-toggle');
+  const list = document.getElementById('archive-list');
+  if (!toggle || !list) return;
+  _archiveBound = true;
+  toggle.addEventListener('click', () => {
+    const open = list.hidden;
+    list.hidden = !open;
+    toggle.setAttribute('aria-expanded', String(open));
+    toggle.classList.toggle('is-open', open);
+    toggle.firstChild.textContent = open ? '收起历史项目' : `历史项目 ${count} 个`;
+  });
+}
 
 function projectCardHtml(proj, index) {
   const badge = PROJECT_STATUS_BADGE[proj.status] || '';
   const statusCls = proj.status === 'ongoing' ? 'card-status-ongoing' : 'card-status-shipped';
+  const lineName = BUSINESS_LINE_NAMES[proj.businessLine] || proj.category || '';
+  const metrics = Array.isArray(proj.metrics) ? proj.metrics.slice(0, 3) : [];
+  const techs = (proj.techStack || []).slice(0, 5);
   return `
-    <a class="project-card-link" href="project.html?id=${proj.id}" data-project-id="${proj.id}">
+    <a class="project-card-link" href="project.html?id=${encodeURIComponent(proj.id)}" data-project-id="${esc(proj.id)}">
       <div class="project-card animate-in" data-tilt style="animation-delay: ${index * 0.08}s">
-        ${proj.screenshot ? `<img class="card-screenshot" src="${proj.screenshot}" alt="${proj.title}" loading="lazy">` : ''}
+        ${proj.screenshot ? `<img class="card-screenshot" src="${esc(proj.screenshot)}" alt="${esc(proj.title)}" loading="lazy">` : ''}
         <div class="card-topline">
-          <span class="card-category">${proj.category}</span>
+          <span class="card-category">${esc(lineName)}</span>
           ${badge ? `<span class="card-status ${statusCls}">${badge}</span>` : ''}
         </div>
-        <div class="card-title">${proj.title}</div>
-        <div class="card-desc">${proj.description}</div>
+        <div class="card-title">${esc(proj.title)}</div>
+        ${proj.tagline ? `<div class="card-tagline">${esc(proj.tagline)}</div>` : ''}
+        ${metrics.length ? `
+        <div class="pm-metrics">
+          ${metrics.map((m) => `
+            <div class="pm-metric">
+              <div class="pm-metric-value">${esc(m && m.value)}</div>
+              <div class="pm-metric-label">${esc(m && m.label)}</div>
+            </div>`).join('')}
+        </div>` : ''}
         ${proj.highlights && proj.highlights.length > 0 ? `
           <ul class="card-highlights">
-            ${proj.highlights.slice(0, 3).map((h) => `<li>${h}</li>`).join('')}
+            ${proj.highlights.slice(0, 3).map((h) => `<li>${esc(h)}</li>`).join('')}
           </ul>
         ` : ''}
         <div class="card-tech">
-          ${(proj.techStack || []).map((tech) => `<span class="tech-badge">${tech}</span>`).join('')}
-          ${(proj.techStack || []).length > 3 ? `<span class="tech-badge tech-more">+${proj.techStack.length - 3}</span>` : ''}
+          ${techs.map((tech) => `<span class="tech-badge">${esc(tech)}</span>`).join('')}
+          ${(proj.techStack || []).length > 5 ? `<span class="tech-badge tech-more">+${(proj.techStack || []).length - 5}</span>` : ''}
         </div>
         <div class="card-more">查看详情 →</div>
       </div>
@@ -197,47 +302,51 @@ function projectCardHtml(proj, index) {
 
 function renderProjects(projects) {
   const grid = document.getElementById('projects-grid');
-  const publicProjects = projects.filter((p) => p.public !== false);
+  if (!grid) return;
 
+  const publicProjects = (projects || []).filter((p) => p.public !== false);
   if (publicProjects.length === 0) {
     grid.innerHTML = '<div class="empty-state"><div class="empty-icon">🚀</div><p>暂无公开项目，敬请期待</p></div>';
     return;
   }
 
-  // 归档项不在首页平铺，避免同类主题反复出现；详情页仍可直接访问
+  _allProjects = publicProjects;
+
+  // 业务线配置：优先取数据里的，读不到用兜底
+  const data = window.__resumeData || {};
+  const lines = (Array.isArray(data.businessLines) && data.businessLines.length)
+    ? data.businessLines
+    : DEFAULT_BUSINESS_LINES;
+
+  // 刷新 id → 显示名
+  BUSINESS_LINE_NAMES = {};
+  lines.forEach((line) => {
+    if (line && line.id) BUSINESS_LINE_NAMES[line.id] = line.name;
+  });
+
+  // 选中的业务线已不存在则回退
+  if (_activeLine !== 'all' && !lines.some((l) => l.id === _activeLine)) {
+    _activeLine = 'all';
+  }
+
   const active = publicProjects.filter((p) => p.status !== 'archived');
   const archived = publicProjects.filter((p) => p.status === 'archived');
 
-  const archiveBlock = archived.length ? `
-    <div class="archive-block">
-      <button type="button" class="archive-toggle" id="archive-toggle" aria-expanded="false">
-        历史项目 ${archived.length} 个<span class="archive-caret">▾</span>
-      </button>
-      <div class="archive-list" id="archive-list" hidden>
-        ${archived.map((p) => `
-          <a class="archive-item" href="project.html?id=${p.id}">
-            <span class="archive-title">${p.title}</span>
-            <span class="archive-cat">${p.category}</span>
-          </a>`).join('')}
-      </div>
-    </div>` : '';
+  // 按业务线筛选
+  const filtered = _activeLine === 'all'
+    ? active
+    : active.filter((p) => p.businessLine === _activeLine);
 
-  grid.innerHTML = active.map(projectCardHtml).join('') + archiveBlock;
+  renderLineFilter(grid, lines);
 
-  const toggle = document.getElementById('archive-toggle');
-  const list = document.getElementById('archive-list');
-  if (toggle && list) {
-    toggle.addEventListener('click', () => {
-      const open = list.hidden;
-      list.hidden = !open;
-      toggle.setAttribute('aria-expanded', String(open));
-      toggle.classList.toggle('is-open', open);
-      toggle.firstChild.textContent = open ? '收起历史项目' : `历史项目 ${archived.length} 个`;
-    });
-  }
+  grid.innerHTML = filtered.map(projectCardHtml).join('') + buildArchiveHtml(archived);
 
-  // 卡片的高光跟随与架构展开由 studio.js 统一处理，
-  // 这里不再绑定裸 mousemove 3D 倾斜（无节流会掉帧）。
+  // 归档区每次重绘后需重新绑定（DOM 被整体替换）
+  _archiveBound = false;
+  bindArchiveToggle(archived.length);
+
+  // studio.js 接管卡片高光与分层，筛选后需重新初始化
+  document.dispatchEvent(new CustomEvent('resume:dataready', { detail: data }));
 }
 
 /* 视频作品 */
