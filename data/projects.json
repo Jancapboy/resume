@@ -15,467 +15,467 @@
    },
    {
     "name": "Python",
-    "category": "语言"
+    "category": "编程语言"
    },
    {
     "name": "MediaCrew",
-    "category": "爬虫"
+    "category": "数据采集"
    },
    {
     "name": "企业微信开发",
-    "category": "集成"
+    "category": "系统集成"
    },
    {
     "name": "OpenClaw Agent",
-    "category": "AI Agent"
+    "category": "智能体开发"
    },
    {
     "name": "LangChain",
-    "category": "AI Agent"
+    "category": "智能体开发"
    },
    {
     "name": "LangGraph",
-    "category": "AI Agent"
+    "category": "智能体开发"
    },
    {
     "name": "多智能体 DAG",
-    "category": "AI Agent"
+    "category": "智能体开发"
    },
    {
     "name": "AI 直播助手",
-    "category": "AI"
+    "category": "AI 应用"
    },
    {
     "name": "AI 视频+数字人",
-    "category": "AI"
+    "category": "AI 应用"
    },
    {
     "name": "Hunyuan3D-2.0",
-    "category": "AI"
+    "category": "AI 应用"
    },
    {
     "name": "Linux 运维",
-    "category": "运维"
+    "category": "云与运维"
    },
    {
     "name": "Docker",
-    "category": "运维"
+    "category": "云与运维"
    },
    {
     "name": "SSRS 报表",
-    "category": "企业"
+    "category": "报表分析"
    },
    {
     "name": "node-RED",
-    "category": "集成"
+    "category": "系统集成"
    },
    {
     "name": "全栈开发",
-    "category": "开发"
+    "category": "产品开发"
    },
    {
     "name": "ComfyUI",
-    "category": "AI"
+    "category": "AI 应用"
    },
    {
     "name": "MiniMax H3",
-    "category": "AI"
+    "category": "AI 应用"
    },
    {
     "name": "FFmpeg",
-    "category": "AI"
+    "category": "AI 应用"
    },
    {
     "name": "DeepSeek API",
-    "category": "AI Agent"
+    "category": "智能体开发"
    },
    {
     "name": "RAG / 知识图谱",
-    "category": "AI Agent"
+    "category": "智能体开发"
    },
    {
     "name": "RSS 定向采集",
-    "category": "爬虫"
+    "category": "数据采集"
    },
    {
     "name": "Vibe Coding",
-    "category": "AI Agent"
+    "category": "智能体开发"
    },
    {
     "name": "GPU 集群调度",
-    "category": "运维"
+    "category": "云与运维"
    },
    {
     "name": "EdgeOne Pages",
-    "category": "运维"
+    "category": "云与运维"
    },
    {
     "name": "Serverless 边缘函数",
-    "category": "开发"
+    "category": "产品开发"
    },
    {
     "name": "Server酱推送",
-    "category": "集成"
+    "category": "系统集成"
    },
    {
     "name": "GitHub Pages",
-    "category": "运维"
+    "category": "云与运维"
    },
    {
     "name": "CDP 自动化验收",
-    "category": "开发"
+    "category": "产品开发"
    },
    {
     "name": "移动端适配",
-    "category": "开发"
+    "category": "产品开发"
    },
    {
     "name": "CP-SAT 约束求解",
-    "category": "开发"
+    "category": "产品开发"
    },
    {
     "name": "CRDT 协同",
-    "category": "开发"
+    "category": "产品开发"
    },
    {
     "name": "Design Token 管线",
-    "category": "开发"
+    "category": "产品开发"
    },
    {
     "name": "Caddy 反向代理",
-    "category": "运维"
+    "category": "云与运维"
    },
    {
     "name": "Playwright 验收",
-    "category": "开发"
+    "category": "产品开发"
    },
    {
     "name": "SRE 可观测性",
-    "category": "运维"
+    "category": "云与运维"
    },
    {
     "name": "RunningHub 工作流编排",
-    "category": "AI"
+    "category": "AI 应用"
    },
    {
     "name": "WebGL2 / GLSL",
-    "category": "开发"
+    "category": "产品开发"
    },
    {
     "name": "GSAP 动效编排",
-    "category": "开发"
+    "category": "产品开发"
    },
    {
     "name": "IntersectionObserver",
-    "category": "开发"
+    "category": "产品开发"
    },
    {
     "name": "前端性能优化",
-    "category": "开发"
+    "category": "产品开发"
    },
    {
     "name": "设计令牌体系",
-    "category": "开发"
+    "category": "产品开发"
    },
    {
     "name": "ROS2 / rclpy",
-    "category": "开发"
+    "category": "产品开发"
    },
    {
     "name": "机器人调度内核",
-    "category": "开发"
+    "category": "产品开发"
    },
    {
     "name": "行为树 / A* 规划",
-    "category": "开发"
+    "category": "产品开发"
    },
    {
     "name": "YOLOv8 目标检测",
-    "category": "AI"
+    "category": "AI 应用"
    },
    {
     "name": "数字孪生可视化",
-    "category": "开发"
+    "category": "产品开发"
    },
    {
     "name": "二维码物料防错",
-    "category": "开发"
+    "category": "产品开发"
    },
    {
     "name": "视觉读码与标签契约",
-    "category": "开发"
+    "category": "产品开发"
    },
    {
     "name": "Go 并发服务",
-    "category": "开发"
+    "category": "产品开发"
    },
    {
     "name": "门禁决策引擎",
-    "category": "AI Agent"
+    "category": "智能体开发"
    },
    {
     "name": "审计哈希链",
-    "category": "开发"
+    "category": "产品开发"
    },
    {
     "name": "网格简化与顶点焊接",
-    "category": "开发"
+    "category": "产品开发"
    },
    {
     "name": "three.js 场景工程",
-    "category": "开发"
+    "category": "产品开发"
    },
    {
     "name": "固定区间约束求解",
-    "category": "开发"
+    "category": "产品开发"
    },
    {
     "name": "事件溯源广播",
-    "category": "开发"
+    "category": "产品开发"
    },
    {
     "name": "Wechaty 协议接入",
-    "category": "集成"
+    "category": "系统集成"
    },
    {
     "name": "插件能力源码验证",
-    "category": "开发"
+    "category": "产品开发"
    },
    {
     "name": "Node.js sidecar",
-    "category": "开发"
+    "category": "产品开发"
    },
    {
     "name": "Three.js 0.170",
-    "category": "开发"
+    "category": "产品开发"
    },
    {
     "name": "物理物流链仿真",
-    "category": "开发"
+    "category": "产品开发"
    },
    {
     "name": "CDP Headless 自检",
-    "category": "开发"
+    "category": "产品开发"
    },
    {
     "name": "令牌一致性自检工具链",
-    "category": "运维"
+    "category": "云与运维"
    },
    {
     "name": "EdgeOne Cookie 鉴权时序",
-    "category": "运维"
+    "category": "云与运维"
    },
    {
     "name": "Android 原生壳",
-    "category": "开发"
+    "category": "产品开发"
    },
    {
     "name": "WebView 混合架构",
-    "category": "开发"
+    "category": "产品开发"
    },
    {
     "name": "Android Keystore 加密",
-    "category": "开发"
+    "category": "产品开发"
    },
    {
     "name": "本地倒排索引",
-    "category": "开发"
+    "category": "产品开发"
    },
    {
     "name": "Dify 私有化部署",
-    "category": "运维"
+    "category": "云与运维"
    },
    {
     "name": "多节点 Agent 编排",
-    "category": "AI Agent"
+    "category": "智能体开发"
    },
    {
     "name": "声明式质量闸门",
-    "category": "开发"
+    "category": "产品开发"
    },
    {
     "name": "pytest 测试体系",
-    "category": "开发"
+    "category": "产品开发"
    },
    {
     "name": "多智能体机制反演",
-    "category": "AI Agent"
+    "category": "智能体开发"
    },
    {
     "name": "留出集评测与自评指标审计",
-    "category": "AI Agent"
+    "category": "智能体开发"
    },
    {
     "name": "LLM 多端点故障转移",
-    "category": "运维"
+    "category": "云与运维"
    },
    {
     "name": "云端 GPU 算力编排",
-    "category": "运维"
+    "category": "云与运维"
    },
    {
     "name": "Qwen-Image 出图配方",
-    "category": "AI"
+    "category": "AI 应用"
    },
    {
     "name": "content-visibility 分批渲染",
-    "category": "开发"
+    "category": "产品开发"
    },
    {
     "name": "互动叙事剧本 Schema",
-    "category": "开发"
+    "category": "产品开发"
    },
    {
     "name": "视频互动剧去重管线",
-    "category": "开发"
+    "category": "产品开发"
    },
    {
     "name": "GLB LOD 交付档分级",
-    "category": "开发"
+    "category": "产品开发"
    },
    {
     "name": "美术生成台账与中断对账",
-    "category": "开发"
+    "category": "产品开发"
    },
    {
     "name": "运维指标真实采集",
-    "category": "运维"
+    "category": "云与运维"
    },
    {
     "name": "阈值判定与降级策略",
-    "category": "运维"
+    "category": "云与运维"
    },
    {
     "name": "CI 退出码语义",
-    "category": "运维"
+    "category": "云与运维"
    },
    {
     "name": "跨平台 CLI 工具链",
-    "category": "开发"
+    "category": "产品开发"
    },
    {
     "name": "摄像头手势识别",
-    "category": "AI"
+    "category": "AI 应用"
    },
    {
     "name": "终端游戏内核",
-    "category": "开发"
+    "category": "产品开发"
    },
    {
     "name": "输入设备解耦设计",
-    "category": "开发"
+    "category": "产品开发"
    },
    {
     "name": "JSON Lines 进程协议",
-    "category": "开发"
+    "category": "产品开发"
    },
    {
     "name": "Agent 编排台账",
-    "category": "AI Agent"
+    "category": "智能体开发"
    },
    {
     "name": "架构快照回滚",
-    "category": "开发"
+    "category": "产品开发"
    },
    {
     "name": "可计算质量判据",
-    "category": "开发"
+    "category": "产品开发"
    },
    {
     "name": "契约冻结机制",
-    "category": "开发"
+    "category": "产品开发"
    },
    {
     "name": "云 GPU 调度 CLI",
-    "category": "运维"
+    "category": "云与运维"
    },
    {
     "name": "抢卡与预算闸门",
-    "category": "运维"
+    "category": "云与运维"
    },
    {
     "name": "算力台账对账",
-    "category": "运维"
+    "category": "云与运维"
    },
    {
     "name": "Socket.IO 多屏同步",
-    "category": "开发"
+    "category": "产品开发"
    },
    {
     "name": "门店配置档案",
-    "category": "全栈开发"
+    "category": "产品开发"
    },
    {
     "name": "零依赖 Node 服务",
-    "category": "开发"
+    "category": "产品开发"
    },
    {
     "name": "控制面容量预检",
-    "category": "开发"
+    "category": "产品开发"
    },
    {
     "name": "感知循环闸门",
-    "category": "开发"
+    "category": "产品开发"
    },
    {
     "name": "声明式 Skill 契约",
-    "category": "开发"
+    "category": "产品开发"
    },
    {
     "name": "能力自建 Builder",
-    "category": "AI Agent"
+    "category": "智能体开发"
    },
    {
     "name": "记忆图谱资产墙",
-    "category": "开发"
+    "category": "产品开发"
    },
    {
     "name": "连续性三锁机检",
-    "category": "AI 漫剧工程"
+    "category": "AI 视频生产"
    },
    {
     "name": "渲染去周期化",
-    "category": "视频工程"
+    "category": "AI 视频生产"
    },
    {
     "name": "离线复算 Harness",
-    "category": "视频工程"
+    "category": "AI 视频生产"
    },
    {
     "name": "显存守门与让位",
-    "category": "AI 漫剧工程"
+    "category": "AI 视频生产"
    },
    {
     "name": "引擎互斥调度",
-    "category": "AI 漫剧工程"
+    "category": "AI 视频生产"
    },
    {
     "name": "cgroup CPU 配额",
-    "category": "运维"
+    "category": "云与运维"
    },
    {
     "name": "NVENC 探测降级",
-    "category": "视频工程"
+    "category": "AI 视频生产"
    },
    {
     "name": "长跑出片台账",
-    "category": "交付工程"
+    "category": "AI 视频生产"
    },
    {
     "name": "云端算力自助恢复",
-    "category": "运维"
+    "category": "云与运维"
    },
    {
     "name": "Live2D 口型同步",
-    "category": "全栈开发"
+    "category": "产品开发"
    },
    {
     "name": "WebAudio 伪语音合成",
-    "category": "全栈开发"
+    "category": "产品开发"
    },
    {
     "name": "运行时降级与回退",
-    "category": "开发"
+    "category": "产品开发"
    }
   ],
   "detail": [
@@ -1191,6 +1191,196 @@
    "link": "",
    "status": "shipped",
    "public": true
+  }
+ ],
+ "skillGroups": [
+  {
+   "name": "产品开发",
+   "desc": "从网页、移动端到后台服务与交互体验，能独立把完整产品做出来并保证稳定好用。",
+   "count": 58,
+   "skills": [
+    "全栈开发",
+    "Serverless 边缘函数",
+    "CDP 自动化验收",
+    "移动端适配",
+    "CP-SAT 约束求解",
+    "CRDT 协同",
+    "Design Token 管线",
+    "Playwright 验收",
+    "WebGL2 / GLSL",
+    "GSAP 动效编排",
+    "IntersectionObserver",
+    "前端性能优化",
+    "设计令牌体系",
+    "ROS2 / rclpy",
+    "机器人调度内核",
+    "行为树 / A* 规划",
+    "数字孪生可视化",
+    "二维码物料防错",
+    "视觉读码与标签契约",
+    "Go 并发服务",
+    "审计哈希链",
+    "网格简化与顶点焊接",
+    "three.js 场景工程",
+    "固定区间约束求解",
+    "事件溯源广播",
+    "插件能力源码验证",
+    "Node.js sidecar",
+    "Three.js 0.170",
+    "物理物流链仿真",
+    "CDP Headless 自检",
+    "Android 原生壳",
+    "WebView 混合架构",
+    "Android Keystore 加密",
+    "本地倒排索引",
+    "声明式质量闸门",
+    "pytest 测试体系",
+    "content-visibility 分批渲染",
+    "互动叙事剧本 Schema",
+    "视频互动剧去重管线",
+    "GLB LOD 交付档分级",
+    "美术生成台账与中断对账",
+    "跨平台 CLI 工具链",
+    "终端游戏内核",
+    "输入设备解耦设计",
+    "JSON Lines 进程协议",
+    "架构快照回滚",
+    "可计算质量判据",
+    "契约冻结机制",
+    "Socket.IO 多屏同步",
+    "门店配置档案",
+    "零依赖 Node 服务",
+    "控制面容量预检",
+    "感知循环闸门",
+    "声明式 Skill 契约",
+    "记忆图谱资产墙",
+    "Live2D 口型同步",
+    "WebAudio 伪语音合成",
+    "运行时降级与回退"
+   ]
+  },
+  {
+   "name": "云与运维",
+   "desc": "帮你把服务稳定跑在云上，算力按需调度、故障自动兜底，省心又省钱。",
+   "count": 20,
+   "skills": [
+    "Linux 运维",
+    "Docker",
+    "GPU 集群调度",
+    "EdgeOne Pages",
+    "GitHub Pages",
+    "Caddy 反向代理",
+    "SRE 可观测性",
+    "令牌一致性自检工具链",
+    "EdgeOne Cookie 鉴权时序",
+    "Dify 私有化部署",
+    "LLM 多端点故障转移",
+    "云端 GPU 算力编排",
+    "运维指标真实采集",
+    "阈值判定与降级策略",
+    "CI 退出码语义",
+    "云 GPU 调度 CLI",
+    "抢卡与预算闸门",
+    "算力台账对账",
+    "cgroup CPU 配额",
+    "云端算力自助恢复"
+   ]
+  },
+  {
+   "name": "智能体开发",
+   "desc": "让 AI 能自主完成任务、调用工具并协同工作，把重复判断和流程交给它跑。",
+   "count": 13,
+   "skills": [
+    "OpenClaw Agent",
+    "LangChain",
+    "LangGraph",
+    "多智能体 DAG",
+    "DeepSeek API",
+    "RAG / 知识图谱",
+    "Vibe Coding",
+    "门禁决策引擎",
+    "多节点 Agent 编排",
+    "多智能体机制反演",
+    "留出集评测与自评指标审计",
+    "Agent 编排台账",
+    "能力自建 Builder"
+   ]
+  },
+  {
+   "name": "AI 应用",
+   "desc": "把图像、视频、数字人和识别模型做成能直接用的功能，快速接入你的业务场景。",
+   "count": 10,
+   "skills": [
+    "AI 直播助手",
+    "AI 视频+数字人",
+    "Hunyuan3D-2.0",
+    "ComfyUI",
+    "MiniMax H3",
+    "FFmpeg",
+    "RunningHub 工作流编排",
+    "YOLOv8 目标检测",
+    "Qwen-Image 出图配方",
+    "摄像头手势识别"
+   ]
+  },
+  {
+   "name": "AI 视频生产",
+   "desc": "从分镜到成片稳定出片，画面连贯、渲染不中断，长片也能按时交付。",
+   "count": 7,
+   "skills": [
+    "连续性三锁机检",
+    "渲染去周期化",
+    "离线复算 Harness",
+    "显存守门与让位",
+    "引擎互斥调度",
+    "NVENC 探测降级",
+    "长跑出片台账"
+   ]
+  },
+  {
+   "name": "系统集成",
+   "desc": "把企业微信、消息推送和自动化流程打通，让现有系统之间自动协作。",
+   "count": 4,
+   "skills": [
+    "企业微信开发",
+    "node-RED",
+    "Server酱推送",
+    "Wechaty 协议接入"
+   ]
+  },
+  {
+   "name": "数据库",
+   "desc": "帮你搭好高可用数据库，数据存得稳、查得快、出问题能自动顶上。",
+   "count": 2,
+   "skills": [
+    "MySQL MGR",
+    "OceanBase 部署"
+   ]
+  },
+  {
+   "name": "数据采集",
+   "desc": "按需定向抓取和汇总外部信息，把散落的数据自动整理成可用的内容。",
+   "count": 2,
+   "skills": [
+    "MediaCrew",
+    "RSS 定向采集"
+   ]
+  },
+  {
+   "name": "报表分析",
+   "desc": "把业务数据做成清晰可读的报表，方便你随时查看经营情况。",
+   "count": 1,
+   "skills": [
+    "SSRS 报表"
+   ]
+  },
+  {
+   "name": "编程语言",
+   "desc": "以 Python 为主的技术底子，能快速实现脚本、数据处理与自动化需求。",
+   "count": 1,
+   "skills": [
+    "Python"
+   ]
   }
  ]
 }
