@@ -40,6 +40,7 @@
       <div class="detail-hero-content">
         <div class="card-category" id="detail-category"></div>
         <h1 class="detail-title" id="detail-title"></h1>
+        <p class="detail-tagline" id="detail-tagline" hidden></p>
         <p class="detail-desc" id="detail-desc"></p>
         <div class="card-tech" id="detail-tech"></div>
       </div>
@@ -49,6 +50,9 @@
   <!-- 详情内容 -->
   <section class="section detail-section">
     <div class="container">
+      <!-- 摘要区：指标条 / 技术栈 / 技术分层（由 project.js 渲染） -->
+      <div class="detail-box" id="detail-summary"></div>
+
       <div class="detail-box">
         <h2 class="detail-subtitle">项目亮点</h2>
         <ul class="detail-highlights" id="detail-highlights"></ul>

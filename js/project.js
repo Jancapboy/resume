@@ -132,10 +132,160 @@ function renderMergeNotice(proj, oldId) {
   }
 }
 
+const SNIPPETS = [
+  {
+    file: 'edge-functions/api/contact.js',
+    lang: 'javascript',
+    keywords: ['web', 'api', 'python', 'node', 'react', 'vue', '运维', 'devops', '企业', '平台'],
+    note: '本站联系表单的 Edge Function：来源白名单 + 滑动窗口限流 + Server酱 转发，密钥仅存服务端环境变量，从不落到前端。',
+    code: `function rateLimited(ip) {
+  const now = Date.now();
+  const list = (hits.get(ip) || []).filter((t) => now - t < RATE_WINDOW_MS);
+  if (list.length >= RATE_MAX) return true;
+  list.push(now);
+  hits.set(ip, list);
+  if (hits.size > 5000) hits.clear(); // 简单防内存膨胀
+  return false;
+}
+
+function originAllowed(context, env) {
+  const allowed = (env.ALLOWED_ORIGINS || '').split(',').map((s) => s.trim()).filter(Boolean);
+  if (allowed.length === 0) return true;
+  const origin = context.request.headers.get('origin') || '';
+  const referer = context.request.headers.get('referer') || '';
+  const candidate = origin || referer;
+  return allowed.some((o) => candidate.startsWith(o));
+}`
+  },
+  {
+    file: 'js/main.js',
+    lang: 'javascript',
+    keywords: ['react', 'vue', 'html', 'css', '前端', '全栈'],
+    note: '本站的离线兜底：projects.json 拉取失败时回退到 HTML 内联数据，保证项目与视频板块在弱网下依然完整渲染。',
+    code: `function readInlineData() {
+  const el = document.getElementById('resume-data');
+  if (!el) return null;
+  try {
+    const d = JSON.parse(el.textContent);
+    return d && (d.projects || d.videos) ? d : null;
+  } catch (e) {
+    return null;
+  }
+}
+
+// 优先级：内联数据（零网络延迟） → fetch 最新 → localStorage 缓存
+const inlineData = readInlineData();
+if (inlineData) {
+  applyData(inlineData);
+  initEffects();
+}`
+  },
+  {
+    file: 'tools/refresh_contact_token.py',
+    lang: 'python',
+    keywords: ['linux', 'shell', '运维', 'devops', 'docker', 'k8s', 'go'],
+    note: '本站 EdgeOne 令牌自动刷新：代理端口探活 + 双通道重试。代理未运行时自动切直连，避免所有请求被拒。',
+    code: `def proxy_alive(host="127.0.0.1", port=7890, timeout=1.5):
+    """本地代理端口（Clash/mihomo 7890）是否还能连上。
+
+    代理一旦退出，端口会直接消失，走代理的请求全部 ECONNREFUSED。
+    而 edgeone CLI 会把 Pages API 探测失败报成 "Invalid API TOKEN"——
+    看起来像令牌失效，实际是网络不通。
+    """
+    import socket
+    try:
+        with socket.create_connection((host, port), timeout=timeout):
+            return True
+    except OSError:
+        return False`
+  },
+  {
+    file: 'tools/inject_inline_data.py',
+    lang: 'python',
+    keywords: ['mysql', 'oceanbase', 'redis', '数据库', 'sql'],
+    note: '本站的构建期注入：把 projects.json 写回三个页面的内联数据块，保持 JSON 原排版，diff 最小。',
+    code: `pattern = re.compile(
+    r'(<script id="resume-data" type="application/json">)(.*?)(</script>)',
+    re.S,
+)
+
+new_html = pattern.sub(
+    lambda m: m.group(1) + payload + m.group(3),
+    html,
+    count=1,
+)`
+  }
+]
+
+function pickSnippet(proj) {
+  const hay = ((proj.techStack || []).join(' ') + ' ' + (proj.category || '')).toLowerCase();
+  for (const s of SNIPPETS) {
+    for (const k of s.keywords) {
+      if (hay.indexOf(String(k).toLowerCase()) >= 0) return s;
+    }
+  }
+  return SNIPPETS[0];
+}
+
+function highlight(code, lang) {
+  const esc = code
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+  const kw = lang === 'python'
+    ? 'def|return|if|elif|else|for|while|import|from|as|with|try|except|finally|raise|class|lambda|None|True|False|and|or|not|in|is|pass|yield|async|await|print|self'
+    : 'function|const|let|var|return|if|else|for|while|await|async|export|default|new|try|catch|throw|null|undefined|true|false|of|in|typeof';
+  const re = new RegExp(
+    '(\\/\\/[^\\n]*|#[^\\n]*|\\/\\*[\\s\\S]*?\\*\\/)' +
+    '|("[^"]*?"|\'[^\']*?\'|`[^`]*?`)' +
+    '|(\\b\\d+(?:\\.\\d+)?\\b)' +
+    '|(\\b(?:' + kw + ')\\b)' +
+    '|([A-Za-z_$][\\w$]*)(?=\\()',
+    'g'
+  );
+  return esc.replace(re, (m, com, str, num, k, fn) => {
+    if (com) return '<span class="tok-com">' + com + '</span>';
+    if (str) return '<span class="tok-str">' + str + '</span>';
+    if (num) return '<span class="tok-num">' + num + '</span>';
+    if (k) return '<span class="tok-kw">' + k + '</span>';
+    if (fn) return '<span class="tok-fn">' + fn + '</span>';
+    return m;
+  });
+}
+
+function renderLayers(proj) {
+  const box = document.getElementById('detail-layers');
+  const wrap = document.getElementById('detail-arch-box');
+  if (!box || !wrap) return;
+  const techs = (proj.techStack || []).filter(Boolean);
+  const layers = buildLayers(techs);
+  if (!layers.length) { wrap.style.display = 'none'; return; }
+  box.innerHTML = layers.map((L) =>
+    `<div class="arch-layer ${L.cls}"><span>${L.name}</span><span>${L.items.join(' · ')}</span></div>`
+  ).join('');
+}
+
+function renderCode(proj) {
+  const body = document.getElementById('code-body');
+  const fileEl = document.getElementById('code-file');
+  const langEl = document.getElementById('code-lang');
+  const noteEl = document.getElementById('code-note');
+  const wrap = document.getElementById('detail-code-box');
+  if (!body || !wrap) return;
+  const s = pickSnippet(proj);
+  if (fileEl) fileEl.textContent = s.file;
+  if (langEl) langEl.textContent = s.lang;
+  if (noteEl) noteEl.textContent = s.note;
+  body.innerHTML = highlight(s.code, s.lang);
+}
+
 /* ---------------- 详情渲染 ---------------- */
 
 function renderDetail(proj) {
-  const content = document.getElementById('detail-content');
+  // 摘要区（指标条 / 技术栈 / 技术分层）写入独立的 #detail-summary，
+  // #detail-content 专供 data/details/{id}.html 完整内容页，避免互相覆盖
+  const content = document.getElementById('detail-summary')
+    || document.getElementById('detail-content');
   if (!content) return;
 
   const techStack = Array.isArray(proj.techStack) ? proj.techStack : [];
@@ -198,6 +348,16 @@ function renderDetail(proj) {
     ? `<p class="detail-summary">${esc(proj.summary)}</p>` : '';
 
   content.innerHTML = `${summaryHtml}${metricsHtml}${techHtml}${layersHtml}`;
+
+  // 项目亮点（写入固定容器，不进摘要区）
+  const hlEl = document.getElementById('detail-highlights');
+  if (hlEl) {
+    hlEl.innerHTML = (proj.highlights || []).map((h) => `<li>${esc(h)}</li>`).join('');
+  }
+
+  // 技术分层与实现要点：沿用原版固定容器
+  renderLayers(proj);
+  renderCode(proj);
 }
 
 /* ---------------- 完整内容页加载 ---------------- */
@@ -222,7 +382,8 @@ async function loadDetailHtml(candidateIds) {
 }
 
 async function mountDetailHtml(proj) {
-  const detailEl = document.getElementById('detail-full');
+  // 完整内容页注入到 #detail-content（与原版一致，独立于摘要区）
+  const detailEl = document.getElementById('detail-content');
   if (!detailEl) return;
 
   // 候选顺序：旗舰 id 优先，其次 mergedFrom 里的原始 id
@@ -233,8 +394,12 @@ async function mountDetailHtml(proj) {
     detailEl.innerHTML = html;
     detailEl.hidden = false;
   } else {
-    detailEl.innerHTML = '';
-    detailEl.hidden = true;
+    detailEl.innerHTML = `
+      <div class="empty-state">
+        <div class="empty-icon">📝</div>
+        <p>详细内容整理中，敬请期待</p>
+      </div>`;
+    detailEl.hidden = false;
   }
 }
 

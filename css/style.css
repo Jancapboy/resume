@@ -2287,3 +2287,75 @@ body {
     flex: 0 0 auto;
   }
 }
+/* ---------- 详情页 PM 重塑补充 ---------- */
+
+/* 详情页 tagline：与首页 .card-tagline 同语言 */
+.detail-tagline {
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--text-secondary);
+  padding-left: 12px;
+  border-left: 2px solid transparent;
+  border-image: var(--grad-main) 1;
+  margin: 0 0 14px;
+}
+.detail-tagline[hidden] { display: none; }
+
+/* 详情页指标条：复用首页 .pm-metrics 的视觉语言 */
+.detail-metrics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin: 0 0 18px;
+}
+.detail-metrics .metric-item {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding-right: 16px;
+  border-right: 1px solid var(--border);
+}
+.detail-metrics .metric-item:last-child {
+  border-right: none;
+  padding-right: 0;
+}
+.detail-metrics .metric-value {
+  font-family: var(--font-display);
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.2;
+  background: var(--grad-main);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.detail-metrics .metric-label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+
+/* 详情页技术栈 */
+.detail-tech {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 18px;
+}
+.detail-tech .tech-chip {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text-secondary);
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--border);
+  padding: 4px 10px;
+  border-radius: 6px;
+}
+
+/* 摘要区容器留白 */
+#detail-summary:empty { display: none; }
+
+@media (max-width: 640px) {
+  .detail-metrics { gap: 10px; }
+  .detail-metrics .metric-item { padding-right: 10px; }
+}
