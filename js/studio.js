@@ -178,12 +178,14 @@
       return;
     }
     const obj = { v: 0 };
+    const rect = el.getBoundingClientRect();
+    const inViewNow = rect.top < window.innerHeight * 1.05;
     gsap.to(obj, {
       v: target,
-      duration: 1.7,
+      duration: 1.4,
       ease: 'power3.out',
       onUpdate: () => { el.textContent = Math.round(obj.v) + (suffix || ''); },
-      scrollTrigger: { trigger: el, start: 'top 94%' }
+      ...(inViewNow ? {} : { scrollTrigger: { trigger: el, start: 'top 98%' } })
     });
   }
 
