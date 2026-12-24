@@ -20,6 +20,12 @@
       "claim": "600 张知识卡 / 120 个主题 / 8 大内容域",
       "source": ".dsh/memory/projects.md § 儿童感统 600 卡知识库结构与检索（2026-12-17）· 控制台新增知识库与本体页签（2026-12-19）",
       "quote": "库含 600 行、120 主题×5 卡（主答/原理/训练/剂量/转介），覆盖…8 域；600 张卡、120 个主题、113 个可排播主题、7 个医疗红线主题（35 张卡，标为“仅备查、不排播”）。"
+    },
+    {
+      "project": "proj-051",
+      "claim": "900 问 / 900 答 / 终稿，anomalies=0，resume=0，zero_leak=true；option 750 / custom 150，A=351 / B=220 / C=179，2700 候选项解析失败 0；10 节点",
+      "source": ".dsh/memory/projects.md § vague_req 项目入口与 v2 最终验收（2026-12-21）",
+      "quote": "LangGraph 1.2.11、10 节点…最终 v2 run=900_f41eac74-c7b3-455c-a889-7f50de8fdd02，完成 900 问/900 答/终稿，anomalies=0、resume=0、zero_leak=true；option 750、custom 150，A=351/B=220/C=179，2700 个候选项长 3–24 字、解析失败 0；终稿 1461 字、8 小节。最终审计 34 PASS/0 FAIL/SKIP/PENDING，verify_run 101/101、harness 单测 41/41、审计离线自测 47/47。"
     }
   ]
 }

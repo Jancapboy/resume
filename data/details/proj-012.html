@@ -118,4 +118,31 @@
       </div>
     </div>
   </div>
+
+  <!-- 自动化内容发布补充（x_auto：Dify + n8n） -->
+  <div class="bench-wrap">
+    <h3 class="bench-title">⚙️ 内容自动发布链路（Dify + n8n）</h3>
+    <p class="detail-lead">除音视频产线外，配套交付图文内容自动生成与定时发布闭环（<code>x_auto</code>）：由 <strong>Dify「段子故事工厂」</strong> 产出内容，经 <strong>n8n 19 节点工作流</strong> 每日 09:00 自动触发，接入 dry_run 发布器与独立内容工作台。</p>
+    <div class="bench-table-scroll">
+      <table class="bench-table">
+        <tbody>
+          <tr>
+            <td>编排调度</td>
+            <td class="best">n8n 2.50.16（19 节点）</td>
+            <td>Webhook + 每日 09:00 定时激活</td>
+          </tr>
+          <tr>
+            <td>端到端验收</td>
+            <td class="best">E2E 52/52 PASS</td>
+            <td>约 117.7s 生成 20 条（10 joke / 10 story），独立 QA 18/18 通过</td>
+          </tr>
+          <tr>
+            <td>工作台验证</td>
+            <td>21 条条目 · 零报错</td>
+            <td>390px 移动端无横向溢出，弹窗与筛选交互全绿</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
 </div>

@@ -1,0 +1,103 @@
+<!-- 业务模糊需求泛化助手：把一句模糊需求拆成可确认的选项与终稿 - 独立内容页 -->
+<div class="detail-content-block">
+  <h2 class="detail-subtitle">🧭 把「只说得清想要什么感觉」变成可确认的需求终稿</h2>
+  <p class="detail-lead">业务方提需求时往往只有一句模糊描述，直接写代码很容易返工。这套工具把澄清过程产品化：<strong>Dify 对话编排 + LangGraph 10 节点流水线 + FastAPI sidecar</strong>，先把模糊需求展开成可对比的方案选项，再按对方的选择或自定义补充收敛成结构化终稿，并用 900 个批量需求完成端到端验收。</p>
+
+  <div class="arch-grid">
+    <div class="arch-card">
+      <div class="arch-card-tag lv1">交互</div>
+      <h3 class="arch-card-title">双路径澄清：选选项 或 自定义输入</h3>
+      <p class="arch-card-desc">不强迫业务方填空问卷；既能直接点选 A/B/C 方案对比，也支持随时输入自己的约束与偏好。</p>
+      <ul class="card-highlights">
+        <li>900 轮批量跑完：<strong>option 750 轮</strong>、<strong>custom 150 轮</strong></li>
+        <li>A / B / C 三类选项分布：<strong>351 / 220 / 179</strong></li>
+        <li><strong>2,700 个候选项</strong>长度控制在 3–24 字，<strong>解析失败 0</strong></li>
+        <li>最终生成 <strong>1,461 字 / 8 小节</strong>的结构化需求终稿</li>
+      </ul>
+    </div>
+
+    <div class="arch-card">
+      <div class="arch-card-tag lv2">编排</div>
+      <h3 class="arch-card-title">Dify + LangGraph 10 节点流水线</h3>
+      <p class="arch-card-desc">前后端职责分离：Dify 负责会话与硬闸门，LangGraph 10 节点负责展开、追问、知识检索、本体归并、收敛与终稿生成。</p>
+      <ul class="card-highlights">
+        <li><strong>zero_leak = true</strong>，对话变量与内部提示词零泄漏</li>
+        <li><strong>anomalies = 0 / resume = 0</strong>，整批 900 轮无中断</li>
+        <li>配套本体 <strong>162 节点 / 143 边 / 35 冲突</strong>，202 触发轮零偏差</li>
+        <li>知识库 <strong>69 chunks / 20 篇</strong>，触发 166 条检索 / 498 hits</li>
+      </ul>
+    </div>
+
+    <div class="arch-card">
+      <div class="arch-card-tag lv3">验收</div>
+      <h3 class="arch-card-title">独立审计与全量单测兜底</h3>
+      <p class="arch-card-desc">不是「演示跑通一次」，而是按工程规范做了离线审计、负例闸门与多套自动化测试。</p>
+      <ul class="card-highlights">
+        <li>最终审计 <strong>34 PASS / 0 FAIL / 0 SKIP</strong></li>
+        <li><code>verify_run</code> <strong>101/101</strong> 全绿</li>
+        <li>harness 单测 <strong>41/41</strong>、审计离线自测 <strong>47/47</strong></li>
+        <li>114 条硬拦截词条在临时应用负例测试 <strong>20/20</strong> 命中</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="bench-wrap">
+    <h3 class="bench-title">📊 v2 最终批量验收数据（community 业务案例）</h3>
+    <div class="bench-table-scroll">
+      <table class="bench-table">
+        <thead>
+          <tr>
+            <th>维度</th>
+            <th>实测结果</th>
+            <th>说明</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>批量对话规模</td>
+            <td class="best">900 问 / 900 答 / 终稿</td>
+            <td>完整 run 结束，无中断续跑（resume=0）</td>
+          </tr>
+          <tr>
+            <td>路径分布</td>
+            <td>option 750 / custom 150</td>
+            <td>A=351 / B=220 / C=179，2,700 候选项解析失败 0</td>
+          </tr>
+          <tr>
+            <td>异常与泄漏</td>
+            <td class="best">anomalies=0 · zero_leak=true</td>
+            <td>内部词条与变量对用户侧零泄漏</td>
+          </tr>
+          <tr>
+            <td>终稿输出</td>
+            <td>1,461 字 · 8 小节</td>
+            <td>基于「社区综合生活服务平台」案例收敛</td>
+          </tr>
+          <tr class="bench-total">
+            <td>质量审计</td>
+            <td class="best">34 PASS / 0 FAIL</td>
+            <td>verify_run 101/101 · harness 41/41 · 自测 47/47</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="bench-note">⚖️ <strong>诚实口径：</strong>999 轮硬闸门仅在逻辑层与负例自测验证，未做真实 999 轮压测；旧 v1 run 与中途终止的早期 run 均已归档留证，不混入最终 v2 审计口径。</p>
+  </div>
+
+  <div class="bench-wrap">
+    <h3 class="bench-title">🧰 技术栈</h3>
+    <div class="bench-table-scroll">
+      <table class="bench-table">
+        <tbody>
+          <tr>
+            <td><span class="tech-badge">Dify</span></td>
+            <td><span class="tech-badge">LangGraph 1.2.11</span></td>
+            <td><span class="tech-badge">FastAPI</span></td>
+            <td><span class="tech-badge">Python</span></td>
+            <td><span class="tech-badge">LLM</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

@@ -1245,6 +1245,46 @@
    "link": "",
    "status": "shipped",
    "public": true
+  },
+  {
+   "id": "proj-051",
+   "businessLine": "agent",
+   "title": "业务模糊需求泛化助手",
+   "tagline": "一句模糊需求，拆成可确认的选项与终稿",
+   "description": "给「只说得清想要什么感觉」的业务方用的需求澄清工具：把一句模糊需求展开成多个可对比的方案选项，再按对方的选择收敛成一份结构化终稿。基于 Dify 编排与 LangGraph 10 节点流水线，批量跑过 900 个真实需求。",
+   "highlights": [
+    "900 个模糊需求产出 900 份终稿，零异常零泄漏",
+    "750 个给出选项、150 个自定义，2700 项零解析失败",
+    "10 节点流水线，结果分布 351 / 220 / 179"
+   ],
+   "metrics": [
+    {
+     "label": "批量验收",
+     "value": "900 问 / 900 答"
+    },
+    {
+     "label": "异常与泄漏",
+     "value": "0 / 0"
+    },
+    {
+     "label": "流水线节点",
+     "value": "10 个"
+    }
+   ],
+   "techStack": [
+    "Dify",
+    "LangGraph",
+    "Python",
+    "FastAPI",
+    "LLM"
+   ],
+   "mergedFrom": [
+    "proj-051"
+   ],
+   "screenshot": "",
+   "link": "",
+   "status": "shipped",
+   "public": true
   }
  ],
  "skillGroups": [
