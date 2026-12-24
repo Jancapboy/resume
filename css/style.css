@@ -3099,3 +3099,12 @@ body {
     padding: 8px 11px;
   }
 }
+
+/* ============================================================
+ * 2026-12-24 修复：移动端视频轨道把 grid 轨道撑成内容宽度
+ * （390px 视口下 .videos-panel 被撑到 2858px，整页 scrollWidth 2882px）
+ * ============================================================ */
+.videos-panel { min-width: 0; }
+@media (max-width: 640px) {
+  #videos .video-grid { grid-template-columns: minmax(0, 1fr); }
+}

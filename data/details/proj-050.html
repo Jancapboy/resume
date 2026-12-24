@@ -1,0 +1,130 @@
+<!-- 知识库自动本体与知识图谱：从原文抽出关系并逐条回指出处 - 独立内容页 -->
+<div class="detail-content-block">
+  <h2 class="detail-subtitle">🕸️ 不是「相似的段落」，是能按关系作答的图谱</h2>
+  <p class="detail-lead">同一批问题，关键词检索只能把「看起来相关的段落」翻出来，回答不了「A 通过哪条边连到 B」。这里把非结构化文档做成<strong>可查询、可追溯的知识图谱</strong>：从原文自动抽取实体与关系，统一归并成节点与边，再让问答沿关系作答并回指原句。已跑通中医典籍、儿童感统知识库与 1,456 页健身书稿三条真实语料。</p>
+
+  <div class="arch-grid">
+    <div class="arch-card">
+      <div class="arch-card-tag lv1">引擎</div>
+      <h3 class="arch-card-title">六步流水线：抽取 → 归一 → 建边 → 闸门 → 审阅 → 合并</h3>
+      <p class="arch-card-desc">每一步产物落盘、可单步重跑；抽取出来的每条关系必须能逐字回切到原文，回切不上就进不了图。</p>
+      <ul class="card-highlights">
+        <li>32 部中医典籍、8,433 个片段 → 4,814 条候选 → <strong>202 节点 / 349 条边</strong></li>
+        <li>候选图 228 节点 / 387 边经闸门收敛为 202 节点 / 349 边（差 −26 节点 / −38 边）</li>
+        <li>G1–G8 闸门全过，逐字回切 <strong>387/387</strong> 命中，阴性自测 11/11</li>
+        <li>全流程幂等：重跑两次产物 sha256 一致</li>
+      </ul>
+    </div>
+
+    <div class="arch-card">
+      <div class="arch-card-tag lv2">证据</div>
+      <h3 class="arch-card-title">每条边带原句与字符位置，回查得到</h3>
+      <p class="arch-card-desc">关系不是「大概如此」，而是原文里那句话、那个偏移；审阅者拿着表就能逐条核对，不用翻全书。</p>
+      <ul class="card-highlights">
+        <li>三辰阁知识库：26 篇笔记 → 333 次实体提及、376 条关系，<strong>350/376 条带 evidence</strong></li>
+        <li>本体口径 13 个类 / 8 种关系 / 196 个实例 / 38 个别名；公网图谱 175 节点 / 402 边</li>
+        <li>审阅表 387 行，含「教练结论 / 意见 / 改成什么」三列与下拉校验</li>
+        <li>失败题归因到节点、边或抽取缺口，下一步按「解锁收益」排序</li>
+      </ul>
+    </div>
+
+    <div class="arch-card">
+      <div class="arch-card-tag lv3">落地</div>
+      <h3 class="arch-card-title">三条真实语料跑同一套方法</h3>
+      <p class="arch-card-desc">不是一次性的演示数据：中医典籍、儿童感统 600 张知识卡、健身书源版分别验证了图谱的不同用途。</p>
+      <ul class="card-highlights">
+        <li>儿童感统知识库：<strong>600 张卡 / 120 个主题 / 8 大内容域</strong>，113 个主题可排播</li>
+        <li>7 个医疗红线主题共 35 张卡明确「只备查、不排播」</li>
+        <li>健身书源版：<strong>1,456/1,456 页</strong>全量 OCR，1,011,361 字符、0 错误</li>
+        <li>书源版本体 331 节点 / 1,385 条边、词典 424 词条，全量边标 machine_candidate 待教练裁决</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="bench-wrap">
+    <h3 class="bench-title">📊 三套语料的规模与证据口径</h3>
+    <div class="bench-table-scroll">
+      <table class="bench-table">
+        <thead>
+          <tr>
+            <th>语料</th>
+            <th>规模</th>
+            <th>图谱产物</th>
+            <th>证据与验收</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>中医典籍</strong><br>07-auto-ontology</td>
+            <td>32 部典籍 · 8,433 个片段 · 4,814 条候选</td>
+            <td class="best">202 节点 / 349 条边</td>
+            <td>逐字回切 387/387；G1–G8 全过；阴性自测 11/11；重跑幂等</td>
+          </tr>
+          <tr>
+            <td><strong>三辰阁知识库</strong><br>wxkb</td>
+            <td>26 篇笔记 · 333 次实体提及</td>
+            <td class="best">175 节点 / 402 条边</td>
+            <td>13 类 / 8 种关系 / 196 例 / 38 别名；350/376 条关系带原文证据</td>
+          </tr>
+          <tr>
+            <td><strong>儿童感统知识库</strong><br>600 卡</td>
+            <td>600 张卡 · 120 主题 · 8 内容域</td>
+            <td class="best">24 条规则 · 202 节点</td>
+            <td>113 个主题可排播；7 个红线主题 35 张卡不排播；核对表 24 条待教练确认</td>
+          </tr>
+          <tr>
+            <td><strong>健身书源版</strong></td>
+            <td>1,456 页 · 1,011,361 字符</td>
+            <td class="best">331 节点 / 1,385 条边</td>
+            <td>OCR 1,456/1,456 页、0 错误；词典 424 词条；边全部 machine_candidate</td>
+          </tr>
+          <tr class="bench-total">
+            <td colspan="3">统一方法：抽取 → 归一 → 建边 → 闸门 → 审阅 → 合并</td>
+            <td>每条边可回指原句</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="bench-note">⚖️ <strong>诚实口径：</strong>中医典籍最终图的审阅回填目前由规则模拟（<code>is_demo=true</code>），不是专家逐条签字；教练核对表与真人裁决流程另行推进。所有机器候选边都标注 <code>machine_candidate</code>，没有被包装成「已专家认证」。</p>
+  </div>
+
+  <div class="arch-tips">
+    <h3 class="bench-title">🧭 三条踩坑与原则</h3>
+    <div class="arch-tips-grid">
+      <div class="arch-tip">
+        <div><span class="arch-tip-tag">原则 1</span>
+          <p><strong>逐字回切是硬闸门</strong><br><span class="arch-tip-note">回切不到原文的关系一律丢掉，不做「意思差不多」的模糊合并；宁缺毋滥</span></p>
+        </div>
+      </div>
+      <div class="arch-tip">
+        <div><span class="arch-tip-tag">原则 2</span>
+          <p><strong>先定类目，再抽实例</strong><br><span class="arch-tip-note">类目由人提出并锁定，实例与证据自动抽；「自动发现类目」是尚未完成的前半段，如实写明</span></p>
+        </div>
+      </div>
+      <div class="arch-tip">
+        <div><span class="arch-tip-tag">原则 3</span>
+          <p><strong>评测要分三层</strong><br><span class="arch-tip-note">单跳 / 两跳 / 跨笔记聚合分开报；小语料下关键词检索的召回天然虚高，只看一层会得出反结论</span></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="bench-wrap">
+    <h3 class="bench-title">🧰 技术栈</h3>
+    <div class="bench-table-scroll">
+      <table class="bench-table">
+        <tbody>
+          <tr>
+            <td><span class="tech-badge">Python</span></td>
+            <td><span class="tech-badge">本地 OCR</span></td>
+            <td><span class="tech-badge">关系抽取</span></td>
+            <td><span class="tech-badge">知识图谱</span></td>
+            <td><span class="tech-badge">证据回切</span></td>
+            <td><span class="tech-badge">RAG</span></td>
+            <td><span class="tech-badge">JSON 图谱</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

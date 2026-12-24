@@ -1,0 +1,25 @@
+{
+  "schema": "resume-evidence-registry/1",
+  "updated": "2026-12-24",
+  "note": "新增项目的指标数字溯源登记：verify_spec.py 的 A5 会把 entries[].claim 中的数字并入可溯源集合。每条必须给出 source 与原文 quote。",
+  "entries": [
+    {
+      "project": "proj-050",
+      "claim": "32 部古籍 → 202 节点 / 349 条边",
+      "source": ".dsh/memory/projects.md § auto-ontology 最终图谱与验收状态（2026-12-12）",
+      "quote": "final_graph.json 为 334.8KB，202 节点、349 边…边类型 cites 122 / emotion_impairs_organ 45 / emotion_disorders_qi 40 / emotion_manifests_as 25。语料底数：38 本存目、32 本唯一、8433 chunks 扫描、27 本进边。"
+    },
+    {
+      "project": "proj-050",
+      "claim": "1,456 页 OCR、1,011,361 字符、0 错误",
+      "source": ".dsh/memory/projects.md § 健身书源版交付与关系构成（合并）（2026-12-24）",
+      "quote": "全量OCR 1456/1456页、1,011,361字符、0错误。本体共 331 节点…1,385 边，词典424词条，全部边状态 machine_candidate。"
+    },
+    {
+      "project": "proj-050",
+      "claim": "600 张知识卡 / 120 个主题 / 8 大内容域",
+      "source": ".dsh/memory/projects.md § 儿童感统 600 卡知识库结构与检索（2026-12-17）· 控制台新增知识库与本体页签（2026-12-19）",
+      "quote": "库含 600 行、120 主题×5 卡（主答/原理/训练/剂量/转介），覆盖…8 域；600 张卡、120 个主题、113 个可排播主题、7 个医疗红线主题（35 张卡，标为“仅备查、不排播”）。"
+    }
+  ]
+}
