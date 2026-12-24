@@ -72,8 +72,15 @@ body.scrolled .ai-fab:focus-visible {
   transition: padding 0.3s var(--ease-out), background 0.3s, top 0.4s var(--ease-out);
 }
 .hero {
-  padding-top: calc(var(--statusbar-h) + 78px);
+  padding-top: calc(var(--statusbar-h) + 64px);
+  padding-bottom: 28px;
 }
+.hero .hero-badge { margin-bottom: 16px; }
+.hero .summary { margin-bottom: 14px; }
+.hero .location { margin-bottom: 12px; }
+.hero .hero-actions { margin-top: 14px; }
+.hero-terminal { margin-top: 18px; }
+.metrics { margin-top: 18px; }
 
 /* 主标题使用纯色而非渐变：
    SplitText 会把标题拆成逐字独立的元素，background-clip:text 的渐变

@@ -2198,7 +2198,7 @@ body {
 /* ---------- 指标条 ---------- */
 .pm-metrics {
   display: flex;
-  gap: 16px;
+  gap: 10px;
   margin: 12px 0;
   padding: 12px 0;
   border-top: 1px solid var(--border);
@@ -2206,9 +2206,9 @@ body {
 }
 
 .pm-metric {
-  flex: 1;
+  flex: 1 1 0;
   min-width: 0;
-  padding-left: 12px;
+  padding-left: 10px;
   border-left: 1px solid var(--border);
 }
 
@@ -2219,9 +2219,10 @@ body {
 
 .pm-metric-value {
   font-family: var(--font-display);
-  font-size: 18px;
+  font-size: clamp(13.5px, 1.08vw, 16px);
   font-weight: 700;
-  line-height: 1.2;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
   background: var(--grad-main);
   -webkit-background-clip: text;
   background-clip: text;

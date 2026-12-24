@@ -248,8 +248,11 @@
     const chart = $('#gh-chart');
     if (!chart) return;
 
+    // 初始加载态：避免网络慢时显示一片黑框
+    chart.innerHTML = '<div style="flex:1;font-family:var(--font-mono);font-size:11.5px;color:var(--text-muted);align-self:center;text-align:center">正在拉取 GitHub 公开数据…</div>';
+
     const fail = () => {
-      chart.innerHTML = '<div style="flex:1;font-family:var(--font-mono);font-size:11.5px;color:var(--text-muted);align-self:center">GitHub 数据暂不可达（网络受限），稍后自动重试</div>';
+      chart.innerHTML = '<div style="flex:1;font-family:var(--font-mono);font-size:12px;color:var(--text-muted);align-self:center;text-align:center">GitHub API 当前受限或暂不可达 — <a href="https://github.com/' + GH_USER + '" target="_blank" rel="noopener noreferrer" style="color:var(--liuli-cyan);text-decoration:underline">直接访问 github.com/' + GH_USER + '</a></div>';
     };
 
     Promise.all([
