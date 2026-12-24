@@ -218,7 +218,7 @@ new_html = pattern.sub(
 ]
 
 function pickSnippet(proj) {
-  const hay = ((proj.techStack || []).join(' ') + ' ' + (proj.category || '')).toLowerCase();
+  const hay = ((proj.techStack || []).join(' ') + ' ' + (proj.category || '') + ' ' + (proj.businessLine || '') + ' ' + (proj.title || '')).toLowerCase();
   for (const s of SNIPPETS) {
     for (const k of s.keywords) {
       if (hay.indexOf(String(k).toLowerCase()) >= 0) return s;
@@ -281,8 +281,8 @@ function renderCode(proj) {
 
 /* ---------------- 详情渲染 ---------------- */
 
-function renderDetail(proj) {
-  // 摘要区（指标条 / 技术栈 / 技术分层）写入独立的 #detail-summary，
+function renderDetail(proj, businessLineNames) {
+  // 摘要区（指标条 / 技术栈）写入独立的 #detail-summary，
   // #detail-content 专供 data/details/{id}.html 完整内容页，避免互相覆盖
   const content = document.getElementById('detail-summary')
     || document.getElementById('detail-content');
@@ -290,17 +290,20 @@ function renderDetail(proj) {
 
   const techStack = Array.isArray(proj.techStack) ? proj.techStack : [];
   const metrics = Array.isArray(proj.metrics) ? proj.metrics : [];
+  const blName = (businessLineNames && proj.businessLine && businessLineNames[proj.businessLine]) || '';
 
-  // 标题栏
+  // 标题栏：优先显示业务线中文名，而非泛化的「项目」
   const catEl = document.getElementById('detail-category');
   if (catEl) {
     catEl.classList.add('detail-category-row');
-    catEl.textContent = proj.category || proj.type || '项目';
+    catEl.textContent = blName || proj.category || proj.type || '项目';
   }
 
   // 标题
+  const titleText = proj.title || proj.name || proj.id || '';
   const titleEl = document.getElementById('detail-title');
-  if (titleEl) titleEl.textContent = proj.title || proj.name || proj.id || '';
+  if (titleEl) titleEl.textContent = titleText;
+  if (titleText) document.title = `${titleText} | 全栈工程师`;
 
   // tagline
   const taglineEl = document.getElementById('detail-tagline');
@@ -312,6 +315,13 @@ function renderDetail(proj) {
       taglineEl.textContent = '';
       taglineEl.hidden = true;
     }
+  }
+
+  // 项目描述（之前 #detail-desc 一直为空）
+  const descEl = document.getElementById('detail-desc');
+  if (descEl) {
+    descEl.textContent = proj.description || '';
+    descEl.hidden = !proj.description;
   }
 
   // 指标条
@@ -333,21 +343,11 @@ function renderDetail(proj) {
       ${techStack.map((t) => `<span class="tech-chip">${esc(t)}</span>`).join('')}
     </div>` : '';
 
-  // 技术分层（放在 techStack 之后）
-  const layers = buildLayers(techStack);
-  const layersHtml = layers.length ? `
-    <div class="arch-peek">
-      <div class="arch-peek-title">技术分层</div>
-      ${layers.map((L) => `
-        <div class="arch-layer ${L.cls}"><span>${esc(L.name)}</span><span>${esc(L.items.join(' · '))}</span></div>
-      `).join('')}
-    </div>` : '';
-
   // 简介
   const summaryHtml = proj.summary
     ? `<p class="detail-summary">${esc(proj.summary)}</p>` : '';
 
-  content.innerHTML = `${summaryHtml}${metricsHtml}${techHtml}${layersHtml}`;
+  content.innerHTML = `${summaryHtml}${metricsHtml}${techHtml}`;
 
   // 项目亮点（写入固定容器，不进摘要区）
   const hlEl = document.getElementById('detail-highlights');
@@ -431,8 +431,12 @@ async function main() {
     return;
   }
 
-  // 渲染简版信息
-  renderDetail(proj);
+  // 渲染简版信息（传入业务线 id → 中文名 映射）
+  const blNames = {};
+  (data.businessLines || []).forEach((b) => {
+    if (b && b.id) blNames[b.id] = b.name;
+  });
+  renderDetail(proj, blNames);
 
   // 合并提示条
   if (oldId) renderMergeNotice(proj, oldId);

@@ -301,7 +301,7 @@
         return `<div class="gh-bar" data-n="${n}" style="height:${h}px"></div>`;
       }).join('');
 
-      if (HAS_GSAP && !REDUCED) {
+      if (HAS_GSAP() && !REDUCED) {
         gsap.to($$('.gh-bar', chart), {
           scaleY: 1,
           duration: 0.8,
@@ -354,11 +354,12 @@
       const card = $('.project-card', link);
       const id = link.getAttribute('data-project-id');
       const proj = projects.find((p) => p.id === id);
-      if (!card || !proj) return;
+      if (!card || !proj || card.dataset.studioBound === '1') return;
+      card.dataset.studioBound = '1';
 
       // 架构分层：全部来自该项目真实 techStack
       const layers = buildLayers(proj.techStack || []);
-      if (layers.length) {
+      if (layers.length && !card.querySelector('.arch-peek')) {
         const peek = document.createElement('div');
         peek.className = 'arch-peek';
         peek.innerHTML =
@@ -500,6 +501,8 @@
         lastData = d;
         initMetrics(d);
       }
+      // 业务线筛选或卡片展开会重绘 DOM 并重新派发 resume:dataready，补绑新卡片的分层与高光
+      initProjectCards(d || lastData || window.__resumeData || null);
       return;
     }
     started = true;

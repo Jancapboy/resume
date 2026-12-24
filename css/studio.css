@@ -535,10 +535,13 @@ body.scrolled .ai-fab:focus-visible {
   pointer-events: none;
   overflow: hidden;
 }
-.project-card-link:hover .arch-peek,
-.project-card-link:focus-visible .arch-peek {
+.project-card-link:hover .project-card:not(.is-expanded) .arch-peek,
+.project-card-link:focus-visible .project-card:not(.is-expanded) .arch-peek {
   opacity: 1;
   transform: none;
+}
+.project-card.is-expanded .arch-peek {
+  display: none;
 }
 .arch-peek-title {
   font-family: var(--font-mono);
@@ -592,12 +595,17 @@ body.scrolled .ai-fab:focus-visible {
 .arch-layer.l2::before { background: var(--liuli-violet); }
 .arch-layer.l3::before { background: var(--liuli-amber); }
 
-/* 悬停时卡片正文后退，把注意力让给架构分层 */
-.project-card-link:hover .project-card > .card-category,
-.project-card-link:hover .project-card > .card-title,
-.project-card-link:hover .project-card > .card-desc,
-.project-card-link:hover .project-card > .card-highlights {
-  opacity: 0.2;
+/* 悬停时卡片正文统一柔和后退，把注意力让给架构分层 */
+.project-card-link:hover .project-card:not(.is-expanded) > .card-topline,
+.project-card-link:hover .project-card:not(.is-expanded) > .card-category,
+.project-card-link:hover .project-card:not(.is-expanded) > .card-title,
+.project-card-link:hover .project-card:not(.is-expanded) > .card-tagline,
+.project-card-link:hover .project-card:not(.is-expanded) > .pm-metrics,
+.project-card-link:hover .project-card:not(.is-expanded) > .card-desc,
+.project-card-link:hover .project-card:not(.is-expanded) > .card-highlights,
+.project-card-link:hover .project-card:not(.is-expanded) > .card-tech,
+.project-card-link:hover .project-card:not(.is-expanded) > .card-expand {
+  opacity: 0.14;
   transition: opacity 0.35s var(--ease-out);
 }
 
