@@ -1,0 +1,137 @@
+<!-- 企业级数据库高可用方案 - 独立内容页 -->
+<div class="detail-content-block">
+  <h2 class="detail-subtitle">🗄️ 数据库不挂，业务不能跟着挂</h2>
+  <p class="detail-lead">把一套业务系统托付给单点数据库，最怕的不是慢，而是<strong>主库一挂，整条业务线跟着停</strong>。这里交付的是<strong>多主集群 + 分布式数据库</strong>两条高可用路线：故障自动检测与切换、读写分离与负载均衡、数据一致性校验，以及容灾演练常态化。目标是让「换节点、换机房」变成运维例行动作，而不是故障时的临时救火。</p>
+
+  <div class="arch-grid">
+    <div class="arch-card">
+      <div class="arch-card-tag lv1">多主集群</div>
+      <h3 class="arch-card-title">MGR 多主模式：谁都能写，故障时另一台顶上</h3>
+      <p class="arch-card-desc">MySQL Group Replication 多主集群，<strong>每个节点都可写</strong>，配合 <code>ProxySQL</code> 承担读写分离与负载均衡。客户端连的是中间层而不是某一个实例，后端节点增减对应用侧透明。</p>
+      <ul class="card-highlights">
+        <li>多主模式集群搭建与维护，非单主复制</li>
+        <li>自动故障检测与切换机制，节点异常自动摘除</li>
+        <li>读写分离与负载均衡策略，读写流量分开承载</li>
+        <li>数据一致性校验与恢复方案，切换后逐条核对</li>
+      </ul>
+    </div>
+
+    <div class="arch-card">
+      <div class="arch-card-tag lv2">现场交付</div>
+      <h3 class="arch-card-title">OceanBase 前线部署工程（FDE）</h3>
+      <p class="arch-card-desc">作为 <strong>OceanBase 前线部署工程师（Field Deployment Engineer）</strong>，负责分布式数据库在<strong>客户现场</strong>的部署交付、性能调优与运维保障 —— 从方案落地到生产护航全程在客户环境里做，而不是在本地演示一遍就交付。</p>
+      <ul class="card-highlights">
+        <li>OceanBase 分布式集群现场部署与交付</li>
+        <li>客户业务数据迁移与兼容性适配</li>
+        <li>生产环境性能调优与容量规划</li>
+        <li>容灾方案设计与故障演练</li>
+      </ul>
+    </div>
+
+    <div class="arch-card">
+      <div class="arch-card-tag lv3">一致性</div>
+      <h3 class="arch-card-title">切换不是「服务起来了」就算完</h3>
+      <p class="arch-card-desc">高可用真正的验收标准是<strong>切换之后数据对得上</strong>。因此把「数据一致性校验与恢复方案」和「容灾演练」作为与集群搭建<strong>同等权重</strong>的交付项 —— 演练常态化，才能在真故障时相信预案。</p>
+      <ul class="card-highlights">
+        <li>故障自动检测 → 切换 → 业务无感，三个环节都要验</li>
+        <li>数据一致性校验与恢复方案逐条核对</li>
+        <li>容灾方案设计与故障演练按周期执行</li>
+        <li>生产环境性能调优与容量规划提前做</li>
+      </ul>
+    </div>
+
+    <div class="arch-card">
+      <div class="arch-card-tag lv4">交付口径</div>
+      <h3 class="arch-card-title">这类项目的价值在演练里，不在配置图里</h3>
+      <p class="arch-card-desc">数据库高可用做得好不好，看的不是集群参数表，而是<strong>切完还能不能对得上账</strong>。所以这份交付里，容灾演练与一致性校验的权重不低于集群本身的搭建。</p>
+      <ul class="card-highlights">
+        <li>验收口径：故障切换后业务不中断、数据一致</li>
+        <li>交付范围：方案落地、现场部署、调优、护航</li>
+        <li>MySQL 与 OceanBase 两条路线可互相印证</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- 实测口径 -->
+  <div class="bench-wrap">
+    <h3 class="bench-title">📊 交付范围与验收口径</h3>
+    <div class="bench-table-scroll">
+      <table class="bench-table">
+        <thead>
+          <tr>
+            <th>项</th>
+            <th>交付内容</th>
+            <th>说明</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>MySQL 高可用路线</td>
+            <td>MGR 多主集群 + ProxySQL</td>
+            <td>多主可写、故障自动切换、读写分离与负载均衡</td>
+          </tr>
+          <tr>
+            <td>OceanBase 高可用路线</td>
+            <td>分布式集群现场部署工程（FDE）</td>
+            <td>在客户现场完成部署、迁移、调优与护航</td>
+          </tr>
+          <tr>
+            <td>数据一致性保障</td>
+            <td>校验与恢复方案</td>
+            <td>切换后逐条核对，不靠「服务起来了」交差</td>
+          </tr>
+          <tr>
+            <td>容灾能力</td>
+            <td>容灾方案设计与故障演练</td>
+            <td>演练按周期常态化执行</td>
+          </tr>
+          <tr>
+            <td>性能与容量</td>
+            <td>生产环境调优与容量规划</td>
+            <td>在客户真实生产环境里做，不在本地演示</td>
+          </tr>
+          <tr class="bench-total">
+            <td>验收口径</td>
+            <td>切换后业务不中断、数据一致</td>
+            <td>演练结果而非配置参数作为交付凭据</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="bench-note">💡 <strong>可复用经验：</strong>数据库高可用项目的验收凭据应该是<strong>演练记录</strong>，不是集群配置文件。一份参数配得再漂亮的集群，没有切换后的一致性核对记录，客户在真故障时仍然要冒业务中断的风险。</p>
+  </div>
+
+  <!-- 沉淀 -->
+  <div class="arch-tips">
+    <h3 class="bench-title">📌 三条可迁移的结论</h3>
+    <div class="arch-tips-grid">
+      <div class="arch-tip">
+        <span class="arch-tip-tag">原则 1</span>
+        <p><strong>多主不是「多备份一份」</strong><br><span class="arch-tip-note">每个节点都可写才有故障切换的价值</span></p>
+      </div>
+      <div class="arch-tip">
+        <span class="arch-tip-tag">原则 2</span>
+        <p><strong>演练权重不低于建设</strong><br><span class="arch-tip-note">容灾演练与一致性校验同属交付项</span></p>
+      </div>
+      <div class="arch-tip">
+        <span class="arch-tip-tag">原则 3</span>
+        <p><strong>现场交付要在现场做</strong><br><span class="arch-tip-note">本地演示通过不等于客户生产可用</span></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 技术栈 -->
+  <div class="arch-tips" style="margin-top:24px">
+    <h3 class="bench-title">🧰 技术栈</h3>
+    <div class="arch-tips-grid">
+      <div class="arch-tip">
+        <span class="tech-badge">MySQL MGR 多主集群</span>
+        <span class="tech-badge">ProxySQL 读写分离</span>
+        <span class="tech-badge">OceanBase 分布式集群</span>
+        <span class="tech-badge">Linux</span>
+        <span class="tech-badge">Shell</span>
+        <span class="tech-badge">Python</span>
+      </div>
+    </div>
+  </div>
+</div>

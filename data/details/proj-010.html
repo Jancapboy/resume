@@ -1,0 +1,137 @@
+<!-- 制造业 MES 数据打通与报表交付 - 独立内容页 -->
+<div class="detail-content-block">
+  <h2 class="detail-subtitle">🏭 让车间的数据自己走上管理层桌面</h2>
+  <p class="detail-lead">制造现场的数据往往<strong>散在设备、MES 和若干套异构系统里</strong>，管理层想要一张能看产线实况的看板，靠人工汇总永远慢一拍。这套交付做的是<strong>把采集、建模、编排、报表四件事一次打通</strong>：从设备侧取数、汇总建模、桥接异构系统接口，最后输出口径统一、可按参数回溯的报表 —— 而且<strong>桥接一次打通，后续新增数据源不用重复开发</strong>。</p>
+
+  <div class="arch-grid">
+    <div class="arch-card">
+      <div class="arch-card-tag lv1">采集</div>
+      <h3 class="arch-card-title">用 OPC UA 从设备侧直接取运行数据</h3>
+      <p class="arch-card-desc">设备侧运行数据通过 <strong>OPC UA</strong> 协议采集，再经 <strong>SQL Server</strong> 汇总建模。这条链路的好处是<strong>不依赖人工填报</strong>，设备跑多少、看板就是多少。</p>
+      <ul class="card-highlights">
+        <li>OPC UA 设备数据采集，非人工录入</li>
+        <li>SQL Server 数据接入与建模，统一口径</li>
+        <li>生产数据实时采集并上屏看板</li>
+        <li>管理层随时看产线实况</li>
+      </ul>
+    </div>
+
+    <div class="arch-card">
+      <div class="arch-card-tag lv2">编排</div>
+      <h3 class="arch-card-title">node-RED 把异构接口桥接一次</h3>
+      <p class="arch-card-desc">用 <strong>node-RED</strong> 低代码平台做流程编排，把 MES 与多套异构系统的数据接口<strong>统一规范</strong>后桥接起来。关键设计是<strong>规范先行</strong>：接口规范定好之后，新增一个数据源只是按规范接一次，不用为每个系统重写一遍对接。</p>
+      <ul class="card-highlights">
+        <li>node-RED 可视化流程编排与系统对接</li>
+        <li>异构系统间数据桥接与接口规范化</li>
+        <li>桥接一次打通，后续新增数据源不再重复开发</li>
+        <li>REST API 对接，与既有系统解耦</li>
+      </ul>
+    </div>
+
+    <div class="arch-card">
+      <div class="arch-card-tag lv3">报表</div>
+      <h3 class="arch-card-title">SSRS 参数化报表取代人工汇总</h3>
+      <p class="arch-card-desc">用 <strong>SSRS</strong> 做复杂报表的参数化设计，让报表<strong>口径统一、可按参数回溯</strong>。以前每个口径都要人工汇总一遍，现在换参数就能出同一口径的数。</p>
+      <ul class="card-highlights">
+        <li>SSRS 复杂报表设计与参数化查询</li>
+        <li>替代人工汇总，报表口径统一</li>
+        <li>可按参数回溯，不再各说各话</li>
+        <li>JavaScript 承接前端与接口侧逻辑</li>
+      </ul>
+    </div>
+
+    <div class="arch-card">
+      <div class="arch-card-tag lv4">可复用</div>
+      <h3 class="arch-card-title">一次打通，长期复用</h3>
+      <p class="arch-card-desc">这类项目真正的回报不在第一张看板，而在<strong>第二张、第三张</strong>：接口规范一旦统一，接入新数据源的成本就从「重做一遍对接」降到「按规范接一次」。</p>
+      <ul class="card-highlights">
+        <li>规范先行，桥接工作一次投入长期受益</li>
+        <li>采集、建模、编排、报表分层，不互相缠死</li>
+        <li>Selenium / 爬虫能力用于侧向数据补齐</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- 交付口径 -->
+  <div class="bench-wrap">
+    <h3 class="bench-title">📊 数据链路与交付口径</h3>
+    <div class="bench-table-scroll">
+      <table class="bench-table">
+        <thead>
+          <tr>
+            <th>环节</th>
+            <th>实现</th>
+            <th>说明</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>设备侧采集</td>
+            <td>OPC UA</td>
+            <td>直接取运行数据，绕开人工填报</td>
+          </tr>
+          <tr>
+            <td>汇总建模</td>
+            <td>SQL Server</td>
+            <td>统一数据接入与建模口径</td>
+          </tr>
+          <tr>
+            <td>接口桥接</td>
+            <td>node-RED + REST API</td>
+            <td>MES 与多套异构系统接口统一规范</td>
+          </tr>
+          <tr>
+            <td>可视化上屏</td>
+            <td>看板</td>
+            <td>生产数据实时采集并上屏展示</td>
+          </tr>
+          <tr>
+            <td>报表输出</td>
+            <td>SSRS 参数化报表</td>
+            <td>替代人工汇总，口径统一可回溯</td>
+          </tr>
+          <tr class="bench-total">
+            <td>长期收益</td>
+            <td>新增数据源不再重复开发</td>
+            <td>规范先行的复利，而不是一次性交付</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="bench-note">💡 <strong>可复用经验：</strong>做异构系统对接，<strong>先把接口规范定下来</strong>再动手。规范先行，第二个数据源接入的成本会断崖式下降；反过来每个系统各写一套对接，后面每加一个都要重来一遍。</p>
+  </div>
+
+  <!-- 沉淀 -->
+  <div class="arch-tips">
+    <h3 class="bench-title">📌 三条可迁移的结论</h3>
+    <div class="arch-tips-grid">
+      <div class="arch-tip">
+        <span class="arch-tip-tag">原则 1</span>
+        <p><strong>数据要自己走上桌面</strong><br><span class="arch-tip-note">设备侧直采，别指望人工填报</span></p>
+      </div>
+      <div class="arch-tip">
+        <span class="arch-tip-tag">原则 2</span>
+        <p><strong>接口规范比接口实现更值钱</strong><br><span class="arch-tip-note">一次打通，长期复用</span></p>
+      </div>
+      <div class="arch-tip">
+        <span class="arch-tip-tag">原则 3</span>
+        <p><strong>报表口径要能回溯</strong><br><span class="arch-tip-note">参数化取代人工汇总</span></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 技术栈 -->
+  <div class="arch-tips" style="margin-top:24px">
+    <h3 class="bench-title">🧰 技术栈</h3>
+    <div class="arch-tips-grid">
+      <div class="arch-tip">
+        <span class="tech-badge">OPC UA 设备采集</span>
+        <span class="tech-badge">SQL Server 数据建模</span>
+        <span class="tech-badge">SSRS 参数化报表</span>
+        <span class="tech-badge">node-RED 流程编排</span>
+        <span class="tech-badge">REST API 对接</span>
+        <span class="tech-badge">JavaScript</span>
+      </div>
+    </div>
+  </div>
+</div>

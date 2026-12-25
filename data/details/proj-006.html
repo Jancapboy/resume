@@ -1,0 +1,135 @@
+<!-- 企业微信与智能体集成通道 - 独立内容页 -->
+<div class="detail-content-block">
+  <h2 class="detail-subtitle">💬 在企业微信里发一句话，内网任务就动起来</h2>
+  <p class="detail-lead">同事不在电脑前、在工位上、在客户现场时，运维动作不该卡在「等他回到电脑前」。这个项目做的是<strong>把企业微信接进内网服务器的通道</strong>：消息能推、指令能下、告警能联动，让日常运维动作直接在聊天窗口里完成 —— 不必另装一个客户端。</p>
+
+  <div class="arch-grid">
+    <div class="arch-card">
+      <div class="arch-card-tag lv1">通道</div>
+      <h3 class="arch-card-title">企业微信 API 对接与消息推送</h3>
+      <p class="arch-card-desc">以<strong>企业微信</strong>作为对外的对话入口，把内网侧的动作与结果回传到聊天窗口：告警推给对应的人、指令从聊天里接收并落到内网服务器。</p>
+      <ul class="card-highlights">
+        <li>企业微信 API 对接与消息推送</li>
+        <li>告警与运维动作自动联动，无需另装客户端</li>
+        <li>指令下发在聊天里完成，不受「人在不在电脑前」限制</li>
+      </ul>
+    </div>
+
+    <div class="arch-card">
+      <div class="arch-card-tag lv2">安全</div>
+      <h3 class="arch-card-title">密钥不落前端，通道只暴露必要入口</h3>
+      <p class="arch-card-desc">内网服务不能裸暴露在公网。这里的做法是<strong>用边缘函数做代理</strong>：调用方只与边缘函数对话，<strong>真正的密钥留在服务端环境变量里</strong>，前端永远拿不到它；对外只暴露一个必要入口，其余留在回环内。</p>
+      <ul class="card-highlights">
+        <li>内网穿透与安全通道设计</li>
+        <li>API 密钥存服务端环境变量，经边缘函数代理调用</li>
+        <li>前端不持有任何密钥，避免凭据随页面外泄</li>
+        <li>对外只开必要入口，其余服务留在内网回环</li>
+      </ul>
+    </div>
+
+    <div class="arch-card">
+      <div class="arch-card-tag lv3">执行</div>
+      <h3 class="arch-card-title">OpenClaw Agent 接指令，把聊天变成工单</h3>
+      <p class="arch-card-desc">聊天里收到的是<strong>自然语言意图</strong>，真正干活的是 <strong>OpenClaw Agent</strong>：它把意图翻译成内网侧的具体动作并执行，再把结果回推。聊天窗口是入口，Agent 与内网工具链才是执行体。</p>
+      <ul class="card-highlights">
+        <li>OpenClaw Agent 集成与指令下发</li>
+        <li>消息推送、命令执行、监控告警三类场景</li>
+        <li>执行结果回推，形成闭环而非单向通知</li>
+      </ul>
+    </div>
+
+    <div class="arch-card">
+      <div class="arch-card-tag lv4">边界</div>
+      <h3 class="arch-card-title">这是已归档的历史项目</h3>
+      <p class="arch-card-desc">这张卡保留在<strong>历史项目</strong>区，用于说明早期就把「办公入口接入内网运维」这条路走通 —— 后续相关能力已并入<strong>智能体生产管控平台</strong>那张旗舰卡，由那边统一承接交付与验收口径。</p>
+      <ul class="card-highlights">
+        <li>状态：已归档，首页折叠展示</li>
+        <li>后续能力在智能体生产管控平台卡中继续演进</li>
+        <li>本页保留原始交付口径，便于追溯</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- 交付口径 -->
+  <div class="bench-wrap">
+    <h3 class="bench-title">📊 通道设计与安全口径</h3>
+    <div class="bench-table-scroll">
+      <table class="bench-table">
+        <thead>
+          <tr>
+            <th>层</th>
+            <th>做法</th>
+            <th>说明</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>对外入口</td>
+            <td>企业微信 API</td>
+            <td>同事日常使用的对话窗口</td>
+          </tr>
+          <tr>
+            <td>安全代理</td>
+            <td>边缘函数转发</td>
+            <td>密钥存服务端环境变量，不随前端下发</td>
+          </tr>
+          <tr>
+            <td>对外可达</td>
+            <td>仅暴露必要入口</td>
+            <td>其余内网服务不对公网开放</td>
+          </tr>
+          <tr>
+            <td>执行体</td>
+            <td>OpenClaw Agent</td>
+            <td>意图翻译成内网动作并执行</td>
+          </tr>
+          <tr>
+            <td>结果回传</td>
+            <td>消息推送回聊天窗口</td>
+            <td>告警与执行结果形成闭环</td>
+          </tr>
+          <tr class="bench-total">
+            <td>核心原则</td>
+            <td>凭据不出服务端</td>
+            <td>聊天是入口，不是执行面</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="bench-note">💡 <strong>可复用经验：</strong>任何把外部 IM 接进内网系统的设计，<strong>第一件事是把凭据钉死在服务端</strong>。前端拿不到密钥，通道就只是个消息管道；密钥能从前端读到，通道就是一个随时可被借用的后门。</p>
+  </div>
+
+  <!-- 沉淀 -->
+  <div class="arch-tips">
+    <h3 class="bench-title">📌 三条可迁移的结论</h3>
+    <div class="arch-tips-grid">
+      <div class="arch-tip">
+        <span class="arch-tip-tag">原则 1</span>
+        <p><strong>入口与执行面要分开</strong><br><span class="arch-tip-note">聊天只收意图，执行交给 Agent</span></p>
+      </div>
+      <div class="arch-tip">
+        <span class="arch-tip-tag">原则 2</span>
+        <p><strong>凭据不出服务端</strong><br><span class="arch-tip-note">密钥存环境变量，前端只拿到结果</span></p>
+      </div>
+      <div class="arch-tip">
+        <span class="arch-tip-tag">原则 3</span>
+        <p><strong>告警必须回推闭环</strong><br><span class="arch-tip-note">单向通知不算打通</span></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 技术栈 -->
+  <div class="arch-tips" style="margin-top:24px">
+    <h3 class="bench-title">🧰 技术栈</h3>
+    <div class="arch-tips-grid">
+      <div class="arch-tip">
+        <span class="tech-badge">企业微信 API</span>
+        <span class="tech-badge">OpenClaw Agent</span>
+        <span class="tech-badge">Serverless 边缘函数</span>
+        <span class="tech-badge">Nginx</span>
+        <span class="tech-badge">Python</span>
+        <span class="tech-badge">Linux</span>
+      </div>
+    </div>
+  </div>
+</div>
