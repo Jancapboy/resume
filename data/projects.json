@@ -6,120 +6,12 @@
   "summary": "多年全栈开发经验，深耕数据库高可用、数据自动化抓取、AI 应用开发及企业级运维。2026 年主攻 AI 视频与 AI 漫剧全流程生成、LangGraph 多智能体工作流、知识图谱与需求泛化，以 Vibe Coding 方式主导从需求到上线的完整交付闭环。",
   "skills": [
    {
-    "name": "MySQL MGR",
-    "category": "数据库"
-   },
-   {
-    "name": "OceanBase 部署",
-    "category": "数据库"
-   },
-   {
-    "name": "Python",
-    "category": "编程语言"
-   },
-   {
-    "name": "MediaCrew",
-    "category": "数据采集"
-   },
-   {
-    "name": "企业微信开发",
-    "category": "系统集成"
-   },
-   {
-    "name": "OpenClaw Agent",
-    "category": "智能体开发"
-   },
-   {
-    "name": "LangChain",
-    "category": "智能体开发"
-   },
-   {
-    "name": "LangGraph",
-    "category": "智能体开发"
-   },
-   {
-    "name": "多智能体 DAG",
-    "category": "智能体开发"
-   },
-   {
-    "name": "AI 直播助手",
-    "category": "AI 应用"
-   },
-   {
-    "name": "AI 视频+数字人",
-    "category": "AI 应用"
-   },
-   {
-    "name": "Hunyuan3D-2.0",
-    "category": "AI 应用"
-   },
-   {
-    "name": "Linux 运维",
-    "category": "云与运维"
-   },
-   {
-    "name": "Docker",
-    "category": "云与运维"
-   },
-   {
-    "name": "SSRS 报表",
-    "category": "报表分析"
-   },
-   {
-    "name": "node-RED",
-    "category": "系统集成"
-   },
-   {
     "name": "全栈开发",
     "category": "产品开发"
    },
    {
-    "name": "ComfyUI",
-    "category": "AI 应用"
-   },
-   {
-    "name": "MiniMax H3",
-    "category": "AI 应用"
-   },
-   {
-    "name": "FFmpeg",
-    "category": "AI 应用"
-   },
-   {
-    "name": "DeepSeek API",
-    "category": "智能体开发"
-   },
-   {
-    "name": "RAG / 知识图谱",
-    "category": "智能体开发"
-   },
-   {
-    "name": "RSS 定向采集",
-    "category": "数据采集"
-   },
-   {
-    "name": "Vibe Coding",
-    "category": "智能体开发"
-   },
-   {
-    "name": "GPU 集群调度",
-    "category": "云与运维"
-   },
-   {
-    "name": "EdgeOne Pages",
-    "category": "云与运维"
-   },
-   {
     "name": "Serverless 边缘函数",
     "category": "产品开发"
-   },
-   {
-    "name": "Server酱推送",
-    "category": "系统集成"
-   },
-   {
-    "name": "GitHub Pages",
-    "category": "云与运维"
    },
    {
     "name": "CDP 自动化验收",
@@ -142,20 +34,8 @@
     "category": "产品开发"
    },
    {
-    "name": "Caddy 反向代理",
-    "category": "云与运维"
-   },
-   {
     "name": "Playwright 验收",
     "category": "产品开发"
-   },
-   {
-    "name": "SRE 可观测性",
-    "category": "云与运维"
-   },
-   {
-    "name": "RunningHub 工作流编排",
-    "category": "AI 应用"
    },
    {
     "name": "WebGL2 / GLSL",
@@ -190,10 +70,6 @@
     "category": "产品开发"
    },
    {
-    "name": "YOLOv8 目标检测",
-    "category": "AI 应用"
-   },
-   {
     "name": "数字孪生可视化",
     "category": "产品开发"
    },
@@ -208,10 +84,6 @@
    {
     "name": "Go 并发服务",
     "category": "产品开发"
-   },
-   {
-    "name": "门禁决策引擎",
-    "category": "智能体开发"
    },
    {
     "name": "审计哈希链",
@@ -234,10 +106,6 @@
     "category": "产品开发"
    },
    {
-    "name": "Wechaty 协议接入",
-    "category": "系统集成"
-   },
-   {
     "name": "插件能力源码验证",
     "category": "产品开发"
    },
@@ -258,14 +126,6 @@
     "category": "产品开发"
    },
    {
-    "name": "令牌一致性自检工具链",
-    "category": "云与运维"
-   },
-   {
-    "name": "EdgeOne Cookie 鉴权时序",
-    "category": "云与运维"
-   },
-   {
     "name": "Android 原生壳",
     "category": "产品开发"
    },
@@ -282,40 +142,12 @@
     "category": "产品开发"
    },
    {
-    "name": "Dify 私有化部署",
-    "category": "云与运维"
-   },
-   {
-    "name": "多节点 Agent 编排",
-    "category": "智能体开发"
-   },
-   {
     "name": "声明式质量闸门",
     "category": "产品开发"
    },
    {
     "name": "pytest 测试体系",
     "category": "产品开发"
-   },
-   {
-    "name": "多智能体机制反演",
-    "category": "智能体开发"
-   },
-   {
-    "name": "留出集评测与自评指标审计",
-    "category": "智能体开发"
-   },
-   {
-    "name": "LLM 多端点故障转移",
-    "category": "云与运维"
-   },
-   {
-    "name": "云端 GPU 算力编排",
-    "category": "云与运维"
-   },
-   {
-    "name": "Qwen-Image 出图配方",
-    "category": "AI 应用"
    },
    {
     "name": "content-visibility 分批渲染",
@@ -338,24 +170,8 @@
     "category": "产品开发"
    },
    {
-    "name": "运维指标真实采集",
-    "category": "云与运维"
-   },
-   {
-    "name": "阈值判定与降级策略",
-    "category": "云与运维"
-   },
-   {
-    "name": "CI 退出码语义",
-    "category": "云与运维"
-   },
-   {
     "name": "跨平台 CLI 工具链",
     "category": "产品开发"
-   },
-   {
-    "name": "摄像头手势识别",
-    "category": "AI 应用"
    },
    {
     "name": "终端游戏内核",
@@ -370,10 +186,6 @@
     "category": "产品开发"
    },
    {
-    "name": "Agent 编排台账",
-    "category": "智能体开发"
-   },
-   {
     "name": "架构快照回滚",
     "category": "产品开发"
    },
@@ -384,18 +196,6 @@
    {
     "name": "契约冻结机制",
     "category": "产品开发"
-   },
-   {
-    "name": "云 GPU 调度 CLI",
-    "category": "云与运维"
-   },
-   {
-    "name": "抢卡与预算闸门",
-    "category": "云与运维"
-   },
-   {
-    "name": "算力台账对账",
-    "category": "云与运维"
    },
    {
     "name": "Socket.IO 多屏同步",
@@ -422,12 +222,236 @@
     "category": "产品开发"
    },
    {
+    "name": "记忆图谱资产墙",
+    "category": "产品开发"
+   },
+   {
+    "name": "Live2D 口型同步",
+    "category": "产品开发"
+   },
+   {
+    "name": "WebAudio 伪语音合成",
+    "category": "产品开发"
+   },
+   {
+    "name": "运行时降级与回退",
+    "category": "产品开发"
+   },
+   {
+    "name": "FastAPI 服务",
+    "category": "产品开发"
+   },
+   {
+    "name": "OR-Tools 排程求解",
+    "category": "产品开发"
+   },
+   {
+    "name": "React 前端框架",
+    "category": "产品开发"
+   },
+   {
+    "name": "Vue.js 前端框架",
+    "category": "产品开发"
+   },
+   {
+    "name": "CSS 样式工程",
+    "category": "产品开发"
+   },
+   {
+    "name": "Linux 运维",
+    "category": "云与运维"
+   },
+   {
+    "name": "Docker",
+    "category": "云与运维"
+   },
+   {
+    "name": "GPU 集群调度",
+    "category": "云与运维"
+   },
+   {
+    "name": "EdgeOne Pages",
+    "category": "云与运维"
+   },
+   {
+    "name": "GitHub Pages",
+    "category": "云与运维"
+   },
+   {
+    "name": "Caddy 反向代理",
+    "category": "云与运维"
+   },
+   {
+    "name": "SRE 可观测性",
+    "category": "云与运维"
+   },
+   {
+    "name": "令牌一致性自检工具链",
+    "category": "云与运维"
+   },
+   {
+    "name": "EdgeOne Cookie 鉴权时序",
+    "category": "云与运维"
+   },
+   {
+    "name": "Dify 私有化部署",
+    "category": "云与运维"
+   },
+   {
+    "name": "LLM 多端点故障转移",
+    "category": "云与运维"
+   },
+   {
+    "name": "云端 GPU 算力编排",
+    "category": "云与运维"
+   },
+   {
+    "name": "运维指标真实采集",
+    "category": "云与运维"
+   },
+   {
+    "name": "阈值判定与降级策略",
+    "category": "云与运维"
+   },
+   {
+    "name": "CI 退出码语义",
+    "category": "云与运维"
+   },
+   {
+    "name": "云 GPU 调度 CLI",
+    "category": "云与运维"
+   },
+   {
+    "name": "抢卡与预算闸门",
+    "category": "云与运维"
+   },
+   {
+    "name": "算力台账对账",
+    "category": "云与运维"
+   },
+   {
+    "name": "cgroup CPU 配额",
+    "category": "云与运维"
+   },
+   {
+    "name": "云端算力自助恢复",
+    "category": "云与运维"
+   },
+   {
+    "name": "Nginx 反向代理",
+    "category": "云与运维"
+   },
+   {
+    "name": "SSH 远程运维",
+    "category": "云与运维"
+   },
+   {
+    "name": "AutoDL 云 GPU",
+    "category": "云与运维"
+   },
+   {
+    "name": "aiohttp 异步服务",
+    "category": "云与运维"
+   },
+   {
+    "name": "OpenClaw Agent",
+    "category": "智能体开发"
+   },
+   {
+    "name": "LangChain",
+    "category": "智能体开发"
+   },
+   {
+    "name": "LangGraph",
+    "category": "智能体开发"
+   },
+   {
+    "name": "多智能体 DAG",
+    "category": "智能体开发"
+   },
+   {
+    "name": "DeepSeek API",
+    "category": "智能体开发"
+   },
+   {
+    "name": "RAG / 知识图谱",
+    "category": "智能体开发"
+   },
+   {
+    "name": "Vibe Coding",
+    "category": "智能体开发"
+   },
+   {
+    "name": "门禁决策引擎",
+    "category": "智能体开发"
+   },
+   {
+    "name": "多节点 Agent 编排",
+    "category": "智能体开发"
+   },
+   {
+    "name": "多智能体机制反演",
+    "category": "智能体开发"
+   },
+   {
+    "name": "留出集评测与自评指标审计",
+    "category": "智能体开发"
+   },
+   {
+    "name": "Agent 编排台账",
+    "category": "智能体开发"
+   },
+   {
     "name": "能力自建 Builder",
     "category": "智能体开发"
    },
    {
-    "name": "记忆图谱资产墙",
-    "category": "产品开发"
+    "name": "证据回切溯源",
+    "category": "智能体开发"
+   },
+   {
+    "name": "AI 直播助手",
+    "category": "AI 应用"
+   },
+   {
+    "name": "AI 视频+数字人",
+    "category": "AI 应用"
+   },
+   {
+    "name": "Hunyuan3D-2.0",
+    "category": "AI 应用"
+   },
+   {
+    "name": "ComfyUI",
+    "category": "AI 应用"
+   },
+   {
+    "name": "MiniMax H3",
+    "category": "AI 应用"
+   },
+   {
+    "name": "FFmpeg",
+    "category": "AI 应用"
+   },
+   {
+    "name": "RunningHub 工作流编排",
+    "category": "AI 应用"
+   },
+   {
+    "name": "YOLOv8 目标检测",
+    "category": "AI 应用"
+   },
+   {
+    "name": "Qwen-Image 出图配方",
+    "category": "AI 应用"
+   },
+   {
+    "name": "摄像头手势识别",
+    "category": "AI 应用"
+   },
+   {
+    "name": "Blender 建模",
+    "category": "AI 应用"
    },
    {
     "name": "连续性三锁机检",
@@ -450,10 +474,6 @@
     "category": "AI 视频生产"
    },
    {
-    "name": "cgroup CPU 配额",
-    "category": "云与运维"
-   },
-   {
     "name": "NVENC 探测降级",
     "category": "AI 视频生产"
    },
@@ -462,20 +482,36 @@
     "category": "AI 视频生产"
    },
    {
-    "name": "云端算力自助恢复",
-    "category": "云与运维"
+    "name": "企业微信开发",
+    "category": "系统集成"
    },
    {
-    "name": "Live2D 口型同步",
-    "category": "产品开发"
+    "name": "node-RED",
+    "category": "系统集成"
    },
    {
-    "name": "WebAudio 伪语音合成",
-    "category": "产品开发"
+    "name": "Server酱推送",
+    "category": "系统集成"
    },
    {
-    "name": "运行时降级与回退",
-    "category": "产品开发"
+    "name": "Wechaty 协议接入",
+    "category": "系统集成"
+   },
+   {
+    "name": "REST API 对接",
+    "category": "系统集成"
+   },
+   {
+    "name": "企业微信 API 接入",
+    "category": "系统集成"
+   },
+   {
+    "name": "MySQL MGR",
+    "category": "数据库"
+   },
+   {
+    "name": "OceanBase 部署",
+    "category": "数据库"
    },
    {
     "name": "ProxySQL 读写分离",
@@ -490,6 +526,14 @@
     "category": "数据库"
    },
    {
+    "name": "MediaCrew",
+    "category": "数据采集"
+   },
+   {
+    "name": "RSS 定向采集",
+    "category": "数据采集"
+   },
+   {
     "name": "OPC UA 设备采集",
     "category": "数据采集"
    },
@@ -502,40 +546,16 @@
     "category": "数据采集"
    },
    {
-    "name": "证据回切溯源",
-    "category": "智能体开发"
+    "name": "SSRS 报表",
+    "category": "报表分析"
    },
    {
-    "name": "FastAPI 服务",
-    "category": "产品开发"
+    "name": "ECharts 可视化",
+    "category": "报表分析"
    },
    {
-    "name": "REST API 对接",
-    "category": "系统集成"
-   },
-   {
-    "name": "企业微信 API 接入",
-    "category": "系统集成"
-   },
-   {
-    "name": "Nginx 反向代理",
-    "category": "云与运维"
-   },
-   {
-    "name": "SSH 远程运维",
-    "category": "云与运维"
-   },
-   {
-    "name": "OR-Tools 排程求解",
-    "category": "产品开发"
-   },
-   {
-    "name": "React 前端框架",
-    "category": "产品开发"
-   },
-   {
-    "name": "Vue.js 前端框架",
-    "category": "产品开发"
+    "name": "Python",
+    "category": "编程语言"
    },
    {
     "name": "TypeScript",
@@ -544,18 +564,6 @@
    {
     "name": "JavaScript",
     "category": "编程语言"
-   },
-   {
-    "name": "ECharts 可视化",
-    "category": "报表分析"
-   },
-   {
-    "name": "Blender 建模",
-    "category": "AI 应用"
-   },
-   {
-    "name": "AutoDL 云 GPU",
-    "category": "云与运维"
    }
   ],
   "detail": [
@@ -1375,7 +1383,7 @@
   {
    "name": "产品开发",
    "desc": "从网页、移动端到后台服务与交互体验，能独立把完整产品做出来并保证稳定好用。",
-   "count": 62,
+   "count": 63,
    "skills": [
     "全栈开发",
     "Serverless 边缘函数",
@@ -1438,13 +1446,14 @@
     "FastAPI 服务",
     "OR-Tools 排程求解",
     "React 前端框架",
-    "Vue.js 前端框架"
+    "Vue.js 前端框架",
+    "CSS 样式工程"
    ]
   },
   {
    "name": "云与运维",
    "desc": "帮你把服务稳定跑在云上，算力按需调度、故障自动兜底，省心又省钱。",
-   "count": 23,
+   "count": 24,
    "skills": [
     "Linux 运维",
     "Docker",
@@ -1468,7 +1477,8 @@
     "云端算力自助恢复",
     "Nginx 反向代理",
     "SSH 远程运维",
-    "AutoDL 云 GPU"
+    "AutoDL 云 GPU",
+    "aiohttp 异步服务"
    ]
   },
   {

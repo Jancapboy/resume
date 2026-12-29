@@ -100,4 +100,22 @@
       </table>
     </div>
   </div>
+
+  <div class="arch-tips">
+    <h3 class="bench-title">📌 三条可迁移的结论</h3>
+    <div class="arch-tips-grid">
+      <div class="arch-tip">
+        <span class="arch-tip-tag">原则 1</span>
+        <p><strong>状态落盘要能扛住写锁</strong><br><span class="arch-tip-note">首轮 900 问在第 369 轮因 Windows 文件写锁中止，改为原子写重试后才一次跑完</span></p>
+      </div>
+      <div class="arch-tip">
+        <span class="arch-tip-tag">原则 2</span>
+        <p><strong>批量验收要以对方系统回读为准</strong><br><span class="arch-tip-note">900 轮结果与对话平台侧逐条对齐，901 条 0 差异才算跑通</span></p>
+      </div>
+      <div class="arch-tip">
+        <span class="arch-tip-tag">原则 3</span>
+        <p><strong>独立审计要找懂行的第三方看</strong><br><span class="arch-tip-note">写域边界漏登记被审计判 FAIL，补齐后复跑才转 PASS</span></p>
+      </div>
+    </div>
+  </div>
 </div>
